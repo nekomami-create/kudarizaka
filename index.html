@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人生下り坂ゲーム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+/* VOICE: 静かで少し可笑しい。説教しない、淡々と落ちていく
+   IDEA: 夜のジャンプ台。人生の後半をそのまま一本のスロープにする
+   PICTURE: 雪の斜面、赤いマフラーの老人、その先でぐつぐつ煮えるマグマの海
+   COLOUR and TYPE: 夜の藍、雪の白、マグマの橙。題字は明朝、UIは角ゴシック
+   LAYOUT: 小さな題、その下に画面いっぱいのゲーム、操作説明は一行 */
+:root{color-scheme:dark;--bg:#0b0e19;--ink:#e9eef1;--dim:#9aa3b5;--magma:#ff5a1f;--ember:#ffb347;--night:#121729}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+header{max-width:1140px;margin:0 auto;padding:22px max(4vw,14px) 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+h1{font:800 34px/1.05 "Shippori Mincho",serif;margin:0;letter-spacing:.04em}
+header p{margin:0;color:var(--dim);font-size:15px}
+h1{order:1}#snd{order:2;margin-left:auto;}header p{order:3}@media(max-width:700px){header p{flex-basis:100%}}#snd{min-height:40px;padding:6px 14px;font-size:14px;font-weight:400}
+#intro h2{font-size:clamp(32px,6vw,58px)}
+#age .ill{display:block;font:700 12px/1 "Zen Kaku Gothic New",sans-serif;color:#ffb38a;margin-top:6px}
+#stage.blur #cv{filter:blur(1.8px)}
+.wrap{max-width:1140px;margin:0 auto;padding:0 max(4vw,14px) 28px}
+#stage{position:relative;width:100%;aspect-ratio:16/9;min-height:440px;max-height:78vh;border-radius:14px;overflow:hidden;background:var(--night);box-shadow:0 0 0 1px #ffffff14,0 30px 80px -30px #ff5a1f55;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.keys{margin:12px 2px 0;color:var(--dim);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 22px}
+.keys b{color:var(--ink);font-weight:700}
+#hud{position:absolute;left:16px;top:12px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:12px}
+#age{font:800 30px/1 "Shippori Mincho",serif;text-shadow:0 2px 10px #000a}
+#age .chips{display:block;font:400 13px/1 "Zen Kaku Gothic New",sans-serif;color:#c9d1de;margin-top:8px}
+#age small{font-size:15px;margin-left:2px}
+#meter{font-size:14px;color:#cfd6e2;text-align:right;text-shadow:0 1px 6px #000}
+#gauge{position:absolute;left:50%;top:16px;transform:translateX(-50%);width:min(320px,70%);display:none;pointer-events:none}
+#gauge span{display:block;font-size:13px;margin-bottom:5px;text-align:center;color:#ffe3cf}
+#gauge i{position:relative;display:block;height:12px;border-radius:6px;background:#ffffff1f;overflow:hidden}
+#gauge i b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ember),var(--magma));border-radius:6px}
+#hint{white-space:pre-line;position:absolute;left:0;right:0;top:26%;text-align:center;font:800 clamp(22px,3.4vw,36px)/1.25 "Shippori Mincho",serif;text-shadow:0 3px 18px #000;pointer-events:none;opacity:0;transition:opacity .35s;padding:0 16px;text-wrap:balance}
+#hint.on{opacity:1}
+#memo{position:absolute;right:18px;top:58px;width:min(360px,62%);pointer-events:none;text-align:right}
+#memo p{margin:0 0 6px;font:500 clamp(14px,1.6vw,17px)/1.45 "Shippori Mincho",serif;color:#fff3e6;text-shadow:0 2px 10px #000;animation:in .9s ease-out both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+#choice{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(620px,94%);background:#0b0e19e6;border:1px solid #ffffff22;border-radius:14px;padding:14px 14px 12px;display:none;backdrop-filter:blur(4px)}
+#choice .q{font:500 16px/1.4 "Shippori Mincho",serif;text-align:center;margin:0 0 10px;color:#dfe5ee}
+#choice .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+button{font:700 16px/1.3 "Zen Kaku Gothic New",sans-serif;color:var(--ink);background:#1d2338;border:1px solid #ffffff2a;border-radius:10px;min-height:52px;padding:10px 12px;cursor:pointer}
+button:hover{background:#28304a}
+button:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+button kbd{display:block;font:400 12px/1 "Zen Kaku Gothic New";color:var(--dim);margin-top:4px}
+#timer{height:4px;border-radius:2px;background:#ffffff1a;margin-top:10px;overflow:hidden}
+#timer b{display:block;height:100%;background:var(--ember);width:100%}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:clamp(10px,2.5vw,20px);background:radial-gradient(ellipse at 50% 100%,#ff5a1f44,transparent 60%),#0b0e19d9;text-align:center}
+.ov[hidden]{display:none}
+.card{width:100%;max-width:560px;max-height:100%;overflow-y:auto;overflow-x:hidden;overflow-wrap:anywhere}
+.ov h2{font:800 clamp(40px,7vw,64px)/1.05 "Shippori Mincho",serif;margin:0 0 14px}
+.ov p{margin:0 0 10px;color:#d3d9e4}
+.ov .go{white-space:nowrap;background:var(--magma);border-color:var(--magma);color:#1a0a04;padding:12px 30px;margin-top:10px;font-size:17px}
+.ov .go:hover{background:#ff7a45}
+.small{font-size:13px;color:var(--dim)!important}
+#res h2{font-size:clamp(28px,5vw,48px);margin-bottom:8px}#res p{font-size:clamp(13px,1.6vw,15px);margin-bottom:6px}
+#res ul{list-style:none;padding:0;margin:4px auto 10px;width:fit-content;max-width:100%;font:500 clamp(13px,1.6vw,15px)/1.45 "Shippori Mincho",serif;color:#f2e6da;text-align:left}#rescard{display:flex;flex-direction:column;overflow:hidden}.rtop,.rbot{flex:none}.rmid{flex:1 1 auto;min-height:0;overflow-y:auto;padding:2px 4px;-webkit-mask:linear-gradient(#000 85%,transparent);mask:linear-gradient(#000 85%,transparent)}
+#res li{padding-left:1em;text-indent:-1em}
+#res li::before{content:"・";color:var(--ember)}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0 0 8px}
+.stats div{font-size:12px;color:var(--dim)}
+.stats b{display:block;font:800 clamp(17px,3vw,26px)/1.15 "Shippori Mincho",serif;color:var(--ink);white-space:nowrap}
+.last{font:800 18px/1.5 "Shippori Mincho",serif;color:var(--ember)!important}
+@media(max-width:600px){#res h2{font-size:26px;margin-bottom:4px}#res ul{font-size:13px;line-height:1.3;margin-bottom:6px}#res li{margin-bottom:3px}#res p{font-size:12.5px;line-height:1.4;margin-bottom:5px}.stats b{font-size:16px}.stats div{font-size:11px}#res .go{min-height:44px;padding:8px 24px;margin-top:4px}#stage{aspect-ratio:2/3;max-height:84vh}h1{font-size:30px}#age{font-size:24px}#memo{top:48px}button{font-size:15px}}
+@media(prefers-reduced-motion:reduce){#memo p{animation:none}}
+</style>
+</head>
+<body>
+<header><h1>人生下り坂ゲーム</h1><p>人生の後半を滑りおりて、最後に一回だけ飛ぶ。下はマグマ。</p><button id="snd" type="button" aria-pressed="true">音：オン</button></header>
+<div class="wrap">
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="hud"><div id="age"></div><div id="meter"></div></div>
+  <div id="memo"></div>
+  <div id="hint"></div>
+  <div id="gauge"><span id="glabel"></span><i><b id="gfill"></b></i></div>
+  <div id="choice"><p class="q" id="q">残りの人生で、どちらをやる？</p>
+    <div class="row"><button id="ca"></button><button id="cb"></button></div>
+    <div id="timer"><b id="tfill"></b></div></div>
+  <div class="ov" id="intro"><div class="card">
+    <h2>人生下り坂ゲーム</h2>
+    <p>49歳から、下り坂。</p>
+    <p>分かれ道で、残りの人生でやることを選ぶ。<br>坂の終わりで連打して、飛ぶ。</p>
+    <p>選んだことで、寿命も延びたり縮んだりする。</p>
+    <p class="small">止まれない。やり直せない。下はマグマ。</p>
+    <button class="go" id="start">滑りだす</button>
+  </div></div>
+  <div class="ov" id="res" hidden><div class="card" id="rescard"></div></div>
+</div>
+<div class="keys"><span><b>← →</b> または タップ　やることを選ぶ</span><span><b>スペース</b> または 画面をタップ　登りで連打、空中で長押し（ふんばる）</span></div>
+</div>
+<script>
+{
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),stage=document.getElementById('stage');
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const L1=7200,KL=440,XL=L1+KL,PX=10;
+const g0=x=>0.42*x+40*Math.sin(x/260);
+const yL1=g0(L1);
+const ground=x=>{if(x<=L1)return g0(x);const t=Math.min(1,(x-L1)/KL);return yL1+110*t-200*t*t};
+const slope=x=>(ground(x+1)-ground(x-1))/2;
+const yLip=ground(XL),lavaY=yLip+720;
+const hash=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+
+// [選択肢, やった後の一文, 身軽さ, 未練]
+const POOL=[
+ [['疎遠な兄に電話する','兄に電話した。声が少し老けていた。',0,-1],['そっとしておく','兄のことは、そっとしておいた。',0,1]],
+ [['貯金を使い切る','貯金を使い切った。けっこう楽しかった。',2,-1],['子どもに遺す','少しだけ、子どもに遺した。',-1,0]],
+ [['書きかけの小説を書き終える','小説を書き終えた。誰も読まなかった。',0,-1],['原稿を燃やす','原稿を燃やした。よく燃えた。',1,1]],
+ [['昔の自分を許す','昔の自分を許した。',1,-1],['あの人に謝る','あの人に謝った。もう覚えていなかった。',1,0]],
+ [['海を見に行く','海を見に行った。思ったより青かった。',1,0],['庭に柿の木を植える','柿の木を植えた。実は見られない。',-1,-1]],
+ [['部屋を片付ける','部屋を片付けた。何も残らなかった。',2,0],['散らかしたままにする','部屋は散らかしたままにした。',-1,0]],
+ [['好きだったと伝える','好きだったと伝えた。笑われた。',1,-1],['墓まで持っていく','あの言葉は、持っていくことにした。',-1,1]],
+ [['健康診断に行く','健康診断に行った。異常なし。',0,0],['好きなものを食べる','好きなものを好きなだけ食べた。',-1,-1]],
+ [['実家を売る','実家を売った。鍵を返すとき、手が止まった。',2,1],['実家に戻る','実家に戻った。柱の傷がまだあった。',-1,-1]],
+ [['SNSのアカウントを消す','アカウントを消した。誰も気づかなかった。',1,0],['最後に一言だけ投稿する','最後に一言だけ投稿した。いいねが3つ付いた。',0,-1]],
+ [['犬を飼う','犬を飼った。散歩の時間が人生の中心になった。',-1,-1],['一人で静かに暮らす','一人で静かに暮らした。静かすぎた。',1,1]],
+ [['自分史を書く','自分史を書いた。思ったより薄かった。',-1,-1],['写真をぜんぶ捨てる','写真をぜんぶ捨てた。顔を一枚だけ思い出せない。',2,1]],
+ [['ピアノを習いはじめる','ピアノを習いはじめた。エリーゼのためにで止まった。',0,-1],['昔のギターを売る','ギターを売った。三千円だった。',1,1]],
+ [['同窓会に行く','同窓会に行った。みんな同じ坂の途中だった。',0,-1],['年賀状をやめる','年賀状をやめた。一通だけ、まだ届く。',1,0]],
+ [['遺言書を書く','遺言書を書いた。字が震えていた。',1,-1],['なりゆきに任せる','なりゆきに任せた。',0,1]],
+ [['孫に会いに行く','孫に会いに行った。名前を一度まちがえた。',0,-1],['お年玉を多めに送る','お年玉を多めに送った。電話はなかった。',1,0]],
+ [['富士山に登る','富士山に登った。下りのほうがきつかった。',0,-1],['近所の坂をゆっくり歩く','近所の坂をゆっくり歩いた。毎日。',1,0]],
+ [['借りた本を返す','四十年前に借りた本を返した。',1,-1],['そのまま持っておく','借りた本は、そのまま持っておいた。',-1,1]],
+ [['父の墓参りに行く','父の墓参りに行った。草をむしった。',0,-1],['父のことは忘れる','父のことは、忘れることにした。',1,1]],
+ [['店をたたむ','店をたたんだ。看板だけ持って帰った。',2,1],['最後まで店を開ける','最後の日まで店を開けた。客は二人。',-1,-1]],
+ [['持ち物をぜんぶ寄付する','持ち物をぜんぶ寄付した。身軽になった。',2,-1],['宝くじを買い続ける','宝くじを買い続けた。毎週、同じ売り場で。',-1,0]],
+ [['若い人に仕事を教える','若い人に仕事を教えた。たぶん忘れられる。',0,-1],['自分のやり方を貫く','自分のやり方を貫いた。誰もついてこなかった。',-1,1]],
+ [['断捨離する','断捨離した。捨てたものの名前はもう言えない。',2,0],['コレクションを完成させる','コレクションを完成させた。置き場所に困った。',-2,-1]],
+ [['夫婦で旅行する','二人で旅行した。ほとんど喧嘩していた。',0,-1],['一人旅に出る','一人で旅に出た。駅弁がうまかった。',1,0]],
+ [['あの店のラーメンをもう一度食べる','あの店のラーメンを食べた。味が変わっていた。',0,-1],['思い出のままにしておく','あの味は、思い出のままにした。',0,1]],
+ [['ありがとうを言って回る','ありがとうを言って回った。照れくさかった。',1,-1],['言わなくても伝わると信じる','言わなくても伝わると信じた。',0,1]]
+,
+ [['離婚届を出す','離婚届を出した。窓口の人が優しかった。',2,1],['添い遂げる','最後まで添い遂げた。たぶん。',-1,-1]],
+ [['田舎に移住する','田舎に移住した。虫が多かった。',1,0],['都会に残る','都会に残った。終電を気にしなくなった。',0,1]],
+ [['運転免許を返納する','免許を返納した。バスの時刻表を覚えた。',1,0],['もう少し運転する','もう少しだけ運転した。海沿いの道を。',-1,-1]],
+ [['大学に入り直す','大学に入り直した。教授が年下だった。',-1,-1],['図書館に通う','毎日図書館に通った。席が決まっていた。',1,0]],
+ [['タバコをやめる','タバコをやめた。手持ちぶさたが続いた。',1,0],['最後の一本を吸う','最後の一本を、ゆっくり吸った。',0,-1]],
+ [['母に手紙を書く','母に手紙を書いた。返事は来なかった。',0,-1],['母の声を思い出す','母の声を思い出そうとした。半分だけ思い出せた。',0,1]],
+ [['老人ホームに入る','ホームに入った。カラオケが上手い人がいた。',2,0],['自宅で粘る','自宅で粘った。階段がきつかった。',-1,-1]],
+ [['腕時計を孫に譲る','腕時計を孫に譲った。もう時間は気にしない。',1,-1],['時計を最後までつける','時計は最後までつけていた。少し遅れていた。',-1,0]],
+ [['釣りを始める','釣りを始めた。ほとんど釣れなかった。',0,-1],['盆栽を始める','盆栽を始めた。枯らした。',-1,0]],
+ [['昔の恋人を探す','昔の恋人を探した。見つからなくてよかった。',0,0],['探さないでおく','探さないでおいた。',1,1]],
+ [['借金を返す','借金を返した。最後の振込は小さな額だった。',2,-1],['踏み倒す','借金は踏み倒した。相手も忘れていた。',1,1]],
+ [['料理を覚える','料理を覚えた。味噌汁だけはうまくなった。',0,-1],['毎日同じ定食を食べる','毎日同じ定食を食べた。店主が先に逝った。',1,0]],
+ [['日記をつける','日記をつけた。三日目から天気だけになった。',-1,-1],['今日を記録しない','今日のことは、どこにも書かなかった。',1,0]],
+ [['宇宙の本を読む','宇宙の本を読んだ。自分が小さくなった。',1,-1],['近所の猫に名前をつける','近所の猫に名前をつけた。別の名前で呼ばれていた。',0,-1]],
+ [['弟と和解する','弟と和解した。三十年ぶりに笑った。',1,-1],['連絡先を消す','弟の連絡先を消した。',1,1]],
+ [['歯を全部治す','歯を全部治した。何でも噛めるようになった。',0,0],['入れ歯で妥協する','入れ歯で妥協した。せんべいは諦めた。',1,1]],
+ [['オーロラを見に行く','オーロラを見に行った。曇っていた。',-1,0],['近所の花火を見る','近所の花火を見た。十分きれいだった。',1,-1]],
+ [['自分の葬式を計画する','自分の葬式の段取りを決めた。曲も選んだ。',1,-1],['葬式は任せる','葬式のことは任せた。',0,1]],
+ [['マラソンに出る','マラソンに出た。途中でバスに乗った。',0,-1],['毎朝ラジオ体操をする','毎朝ラジオ体操をした。第二は覚えなかった。',0,0]],
+ [['畑を借りる','畑を借りた。トマトがたくさん採れた。',-1,-1],['スーパーで買う','野菜はスーパーで買った。安かった。',1,0]],
+ [['方言で話しはじめる','生まれた土地の言葉で話しはじめた。',1,-1],['標準語のままでいる','最後まで標準語で通した。',0,1]],
+ [['好きな歌手のライブに行く','ライブに行った。歌手も年をとっていた。',0,-1],['レコードを聴き直す','古いレコードを聴き直した。針が飛んだ。',-1,0]],
+ [['秘密を打ち明ける','秘密を打ち明けた。たいした秘密ではなかった。',2,-1],['秘密は秘密のまま','秘密は秘密のままにした。',-1,1]],
+ [['自分を褒める','鏡の前で自分を褒めた。照れた。',1,-1],['反省を続ける','反省を続けた。最後まで。',-1,1]]
+
+];
+// 寿命への効き目（年）。載っていないものは 0
+const YRS={'健康診断に行く':3,'好きなものを食べる':-3,'タバコをやめる':4,'最後の一本を吸う':-2,'毎朝ラジオ体操をする':2,'マラソンに出る':-1,'富士山に登る':-1,'近所の坂をゆっくり歩く':2,
+ '犬を飼う':2,'一人で静かに暮らす':-2,'歯を全部治す':2,'入れ歯で妥協する':-1,'運転免許を返納する':1,'もう少し運転する':-1,'老人ホームに入る':2,'自宅で粘る':-1,'畑を借りる':2,
+ '料理を覚える':2,'毎日同じ定食を食べる':-2,'田舎に移住する':1,'都会に残る':-1,'夫婦で旅行する':1,'同窓会に行く':1,'反省を続ける':-2,'自分を褒める':1,'好きだったと伝える':1,'墓まで持っていく':-1,
+ '秘密を打ち明ける':1,'秘密は秘密のまま':-1,'借金を返す':1,'踏み倒す':-1,'貯金を使い切る':-1,'離婚届を出す':1,'添い遂げる':1,'釣りを始める':1,'宝くじを買い続ける':-1,'ありがとうを言って回る':1,
+ '若い人に仕事を教える':1,'自分のやり方を貫く':-1,'最後まで店を開ける':-1,'海を見に行く':1,'孫に会いに行く':1,'昔の自分を許す':1,'あの人に謝る':1,'大学に入り直す':1,'弟と和解する':1,
+ '散らかしたままにする':-1,'部屋を片付ける':1,'豪遊する':-2,'こっそり全部寄付する':1};
+const ILLS=[
+ {k:'koshi',t:'腰が痛い',d:'連打が効きにくくなった',s:'腰'},
+ {k:'eye',t:'視力が落ちた',d:'景色がぼやけて見える',s:'目'},
+ {k:'hiza',t:'膝が痛い',d:'滑りが遅くなった',s:'膝'},
+ {k:'mimi',t:'耳が遠くなった',d:'音がこもって聞こえる',s:'耳'},
+ {k:'wasure',t:'物忘れが増えた',d:'迷っていられる時間が短くなった',s:'物忘れ'},
+ {k:'iki',t:'息切れがする',d:'空中でふんばりが続かない',s:'息切れ'}];
+const ILLX=[1700,3000,4300,5600];
+const LOTTO={a:'豪遊する',ad:'宝くじが当たった。豪遊した。三日で飽きた。',al:-2,ar:-1,b:'こっそり全部寄付する',bd:'宝くじが当たった。こっそり全部寄付した。',bl:2,br:-2,win:true,x:6800};
+const NF=5,FX=i=>1000+i*1300;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function deal(){const a=shuffle(POOL);
+  // 宝くじの分かれ道は少し出やすく
+  const li=a.findIndex(f=>f[0][0]==='宝くじを買い続ける'||f[1][0]==='宝くじを買い続ける');
+  if(li>=NF&&Math.random()<0.35){const j=Math.random()*NF|0;[a[li],a[j]]=[a[j],a[li]]}
+  return a.slice(0,NF).map((f,i)=>{if(Math.random()<.5)f=[f[1],f[0]];return{a:f[0][0],ad:f[0][1],al:f[0][2],ar:f[0][3],b:f[1][0],bd:f[1][1],bl:f[1][2],br:f[1][3],x:FX(i)}})}
+
+
+// ---- 音（すべて WebAudio で合成）
+const AU=(()=>{
+  let C=null,M,mus,fx,lp,windG,wf,rumG,md='off',next=0,step=0,pad=[],muted=false;
+  try{muted=localStorage.getItem('kudari-mute')==='1'}catch(e){}
+  const N=m=>440*2**((m-69)/12);
+  let NB;
+  function start(){
+    if(C){C.resume();return}
+    try{C=new (window.AudioContext||window.webkitAudioContext)()}catch(e){C=null;return}
+    NB=C.createBuffer(1,C.sampleRate*2,C.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    M=C.createGain();M.gain.value=muted?0:0.8;lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=18000;
+    M.connect(lp);lp.connect(C.destination);
+    mus=C.createGain();mus.gain.value=0.55;mus.connect(M);fx=C.createGain();fx.gain.value=0.9;fx.connect(M);
+    const w=C.createBufferSource();w.buffer=NB;w.loop=true;wf=C.createBiquadFilter();wf.type='bandpass';wf.frequency.value=900;wf.Q.value=0.6;
+    windG=C.createGain();windG.gain.value=0;w.connect(wf);wf.connect(windG);windG.connect(fx);w.start();
+    const r=C.createBufferSource();r.buffer=NB;r.loop=true;r.playbackRate.value=0.5;const rf=C.createBiquadFilter();rf.type='lowpass';rf.frequency.value=120;
+    rumG=C.createGain();rumG.gain.value=0;r.connect(rf);rf.connect(rumG);rumG.connect(fx);r.start();
+    setInterval(sched,90);
+  }
+  function tone(t,f,d,v,type,dest,a){const o=C.createOscillator(),g=C.createGain();o.type=type||'sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(a||0.01));g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.connect(g);g.connect(dest||mus);o.start(t);o.stop(t+d+0.05);return o}
+  function noise(t,d,v,type,f0,f1){const n=C.createBufferSource(),f=C.createBiquadFilter(),g=C.createGain();n.buffer=NB;f.type=type;
+    f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+d);n.connect(f);f.connect(g);g.connect(fx);n.start(t);n.stop(t+d+0.05)}
+  // イ短調のワルツ：Am F C E
+  const PROG=[[57,60,64],[53,57,60],[48,55,64],[52,56,59]],BEAT=60/78;
+  function sched(){
+    if(!C||(md!=='slide'&&md!=='kick'))return;
+    const e=md==='kick'?BEAT/3:BEAT/2;
+    if(next<C.currentTime)next=C.currentTime+0.05;
+    while(next<C.currentTime+0.3){
+      const bar=Math.floor(step/6)%4,pos=step%6,ch=PROG[bar];
+      if(pos===0)tone(next,N(ch[0]-12),BEAT*3,0.14,'triangle');
+      if(pos===2||pos===4)tone(next,N(ch[0]),BEAT*0.9,0.04,'triangle');
+      const n=ch[[0,1,2,1,2,1][pos]]+12+(pos===3?12:0);
+      tone(next,N(n),0.8,pos===0?0.06:0.035);
+      if(pos===0&&Math.floor(step/24)%2===1)tone(next,N(ch[2]+24),2.2,0.025,'triangle',mus,0.3);
+      next+=e;step++;
+    }
+  }
+  function stopPad(){const t=C.currentTime;for(const [o,g] of pad){g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,0.15);o.stop(t+1)}pad=[]}
+  function mode(m){
+    md=m;if(!C)return;stopPad();
+    if(m==='slide'){step=0;next=0}
+    if(m==='fly'){const t=C.currentTime;for(const n of [57,64,71,72,76]){const o=C.createOscillator(),g=C.createGain();o.type='sine';o.frequency.value=N(n);
+      o.detune.value=(Math.random()-.5)*12;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.045,t+1.6);o.connect(g);g.connect(mus);o.start(t);pad.push([o,g])}}
+  }
+  function tick(S){
+    if(!C)return;const t=C.currentTime;
+    const wv=S.phase==='slide'?Math.min(0.2,S.v/2600):S.phase==='kick'?0.05:S.phase==='fly'?0.13:0;
+    windG.gain.setTargetAtTime(wv,t,0.12);wf.frequency.setTargetAtTime(S.phase==='fly'?1600:500+S.v,t,0.2);
+    const p=S.x/XL,rv=S.phase==='fly'?0.5:S.phase==='dead'?Math.max(0,0.5-S.dtimer*0.2):p>0.65?(p-0.65)*1.1:0;
+    rumG.gain.setTargetAtTime(rv,t,0.3);
+  }
+  function sfx(k,v){
+    if(!C)return;const t=C.currentTime;
+    if(k==='pick'){tone(t,N(76),0.5,0.12,'sine',fx);tone(t+0.09,N(81),0.8,0.1,'sine',fx)}
+    if(k==='down'){tone(t,N(72),0.4,0.1,'sine',fx);tone(t+0.1,N(66),0.7,0.1,'sine',fx)}
+    if(k==='miss'){tone(t,N(45),0.6,0.16,'triangle',fx);tone(t+0.15,N(44),0.8,0.12,'triangle',fx)}
+    if(k==='ouch'){const o=C.createOscillator(),g=C.createGain();o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(45,t+0.35);
+      g.gain.setValueAtTime(0.45,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);o.connect(g);g.connect(fx);o.start(t);o.stop(t+0.45);noise(t,0.12,0.25,'lowpass',2000,300)}
+    if(k==='tap')tone(t,260+v*8,0.09,0.09,'triangle',fx);
+    if(k==='whoosh')noise(t,0.9,0.35,'bandpass',300,2600);
+    if(k==='lava'){noise(t,1.8,0.7,'lowpass',1200,120);noise(t+0.1,2.6,0.18,'highpass',3500,6000);
+      const o=C.createOscillator(),g=C.createGain();o.frequency.setValueAtTime(80,t);o.frequency.exponentialRampToValueAtTime(30,t+1.2);
+      g.gain.setValueAtTime(0.6,t);g.gain.exponentialRampToValueAtTime(0.0001,t+1.4);o.connect(g);g.connect(fx);o.start(t);o.stop(t+1.5)}
+    if(k==='fanfare')[72,76,79,84,79,84].forEach((n,i)=>tone(t+i*0.11,N(n),i===5?1.4:0.25,0.09,'square',fx));
+    if(k==='bell'){tone(t,N(45),4.5,0.14,'sine',fx,0.02);tone(t,N(57),3.5,0.05,'sine',fx,0.02);tone(t,N(64.1),3,0.03,'sine',fx,0.02)}
+  }
+  function deaf(on){if(!C)return;const t=C.currentTime;lp.frequency.setTargetAtTime(on?650:18000,t,0.3);mus.gain.setTargetAtTime(on?0.25:0.55,t,0.3)}
+  function toggle(){muted=!muted;try{localStorage.setItem('kudari-mute',muted?'1':'0')}catch(e){}if(C)M.gain.setTargetAtTime(muted?0:0.8,C.currentTime,0.05);return muted}
+  return {start,mode,tick,sfx,deaf,toggle,get muted(){return muted}};
+})();
+{const b=$('snd'),set=m=>{b.textContent=m?'音：オフ':'音：オン';b.setAttribute('aria-pressed',String(!m))};set(AU.muted);b.onclick=()=>set(AU.toggle())}
+
+let W=0,H=0,dpr=1,sc=1;
+const S={};
+const stars=Array.from({length:90},(_,i)=>({x:hash(i+3),y:hash(i+91)*0.6,r:hash(i+7)*1.3+0.3}));
+
+function resize(){
+  W=stage.clientWidth;H=stage.clientHeight;dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=W*dpr;cv.height=H*dpr;sc=Math.min(W/1000,H/580);
+}
+const ro=new ResizeObserver(resize);ro.observe(stage);resize();
+
+let lives=[];
+try{lives=JSON.parse(localStorage.getItem('kudari-lives')||'[]')}catch(e){lives=[]}
+
+function reset(){
+  Object.assign(S,{phase:'slide',x:40,y:ground(40),v:170,vx:0,vy:0,ang:0,age:49,picks:[],pflag:[],fork:0,forks:deal(),yrs:0,ill:{},illQ:shuffle(ILLS).slice(0,2).map((o,i,arr)=>({...o,x:0})),lotto:false,shown:false,light:0,regret:0,decided:0,capHint:false,choosing:false,ctime:0,
+    effort:0,crouch:0,stamina:1,hold:false,t:0,ft:0,memoT:0,memoI:0,dtimer:0,parts:[],shake:0,zoom:1,camX:0,camY:0,camInit:false,dist:0});
+  {const xs=shuffle(ILLX).slice(0,2).sort((a,b)=>a-b);S.illQ.forEach((o,i)=>o.x=xs[i])}
+  stage.classList.remove('blur');AU.deaf(false);
+  $('memo').innerHTML='';hint('');$('gauge').style.display='none';$('choice').style.display='none';
+}
+function hint(s,ms){const h=$('hint');h.textContent=s;h.classList.toggle('on',!!s);clearTimeout(hint.t);if(ms)hint.t=setTimeout(()=>h.classList.remove('on'),ms)}
+
+function openChoice(){
+  const f=S.forks[S.fork];S.choosing=true;S.ctime=S.CT=S.ill.wasure?2.6:4.2;
+  $('q').textContent=f.win?'宝くじが当たった! 3億円。どうする？':`分かれ道 ${S.fork+1}/${NF}　残りの人生で、どちらをやる？`;
+  if(f.win){AU.sfx('fanfare');hint('宝くじが当たった!',1600)}
+  $('ca').innerHTML=`${f.a}<kbd>←</kbd>`;$('cb').innerHTML=`${f.b}<kbd>→</kbd>`;
+  $('choice').style.display='block';
+}
+function pick(k){
+  if(!S.choosing)return;
+  const f=S.forks[S.fork];
+  S.picks.push(k===0?f.ad:k===1?f.bd:`${f.a}か、${f.b}か。決めないまま通り過ぎた。`);
+  const dl=k===0?f.al:k===1?f.bl:-1,dr=k===0?f.ar:k===1?f.br:2;
+  if(k!=null)S.decided++;S.pflag.push(k!=null);
+  const lab=k===0?f.a:k===1?f.b:'',dy=k==null?-1:(YRS[lab]||0);
+  S.light+=dl;S.regret+=dr;S.yrs+=dy;
+  if(lab==='宝くじを買い続ける'&&Math.random()<0.4)S.forks.push({...LOTTO});
+  const fx=[dl>0?'身軽になった':dl<0?'荷物が増えた':'',dr>0?'未練が残った':dr<0?'心残りがひとつ減った':'',dy>0?`寿命が${dy}年のびた`:dy<0?`寿命が${-dy}年縮んだ`:''].filter(Boolean);
+  hint(k==null?'決められなかった。未練が残った。寿命が1年縮んだ':fx.join('\n')||'特に何も変わらなかった',1500);
+  AU.sfx(k==null?'miss':dy<0?'down':'pick');
+  S.choosing=false;S.fork++;$('choice').style.display='none';
+}
+$('ca').onclick=()=>pick(0);$('cb').onclick=()=>pick(1);
+
+function press(){
+  if(S.phase==='kick'){const cap=S.ill.koshi?78:89;S.effort+=(cap-S.effort)*(S.ill.koshi?0.08:0.11);S.crouch=1;AU.sfx('tap',S.effort);if(S.effort>cap-5&&!S.capHint){S.capHint=true;hint('どれだけ頑張っても、満タンにはならない',1600)}}
+  else if(S.phase==='fly'){S.hold=true}
+}
+function release(){S.hold=false}
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;press()});
+addEventListener('pointerup',release);addEventListener('pointercancel',release);
+addEventListener('keydown',e=>{
+  if(e.code==='Space'){e.preventDefault();if(!e.repeat)press();else if(S.phase==='fly')S.hold=true}
+  if(S.choosing&&(e.key==='ArrowLeft'||e.key==='1'))pick(0);
+  if(S.choosing&&(e.key==='ArrowRight'||e.key==='2'))pick(1);
+});
+addEventListener('keyup',e=>{if(e.code==='Space')release()});
+
+function spawn(x,y,vx,vy,life,c,r){S.parts.push({x,y,vx,vy,life,max:life,c,r})}
+
+function update(dt){
+  S.t+=dt;let ts=1;
+  if(S.phase==='slide'){
+    if(S.choosing){ts=0.18;S.ctime-=dt;$('tfill').style.width=Math.max(0,S.ctime/S.CT*100)+'%';if(S.ctime<=0)pick(null)}
+    for(const o of S.illQ)if(!S.ill[o.k]&&S.x>o.x&&!S.choosing){S.ill[o.k]=1;S.yrs-=1;hint(`${o.t}\n${o.d}`,1800);AU.sfx('ouch');if(o.k==='eye')stage.classList.add('blur');if(o.k==='mimi')AU.deaf(true)}
+    const a=Math.atan(slope(S.x));
+    S.v+=(250*(1+0.06*S.light)*(S.ill.hiza?0.82:1)*Math.sin(a)-0.2*S.v)*dt*ts;
+    S.x+=S.v*Math.cos(a)*dt*ts;S.y=ground(S.x);S.ang=a;
+    S.age=49+S.x/XL*27+S.yrs;
+    if(!S.choosing&&S.fork<S.forks.length&&S.x>S.forks[S.fork].x-300)openChoice();
+    if(Math.random()<0.8)spawn(S.x-22,S.y-2,-S.v*0.25+Math.random()*40,-Math.random()*70,0.5,'#eef3f6',1.5+Math.random()*2);
+    if(S.x>=L1){S.phase='kick';if(S.choosing)pick(null);hint('最後の登り。連打で、努力を仕込め',1800);AU.mode('kick');$('gauge').style.display='block';$('glabel').textContent='努力'}
+  }else if(S.phase==='kick'){
+    ts=0.32;const a=Math.atan(slope(S.x));
+    S.v=Math.max(260,S.v+(250*Math.sin(a)-0.2*S.v)*dt*ts);
+    S.x+=S.v*Math.cos(a)*dt*ts;S.y=ground(S.x);S.ang=a;S.crouch=Math.max(0,S.crouch-dt*4);
+    S.age=49+S.x/XL*27+S.yrs;
+    $('gfill').style.width=S.effort+'%';
+    if(S.x>=XL){
+      S.phase='fly';S.vx=(170+S.v*0.3+S.effort*4.4)*Math.min(1.4,Math.max(0.7,1+0.06*S.light));S.stDur=Math.min(3.4,Math.max(0.5,2.4-0.35*S.regret))*(S.ill.iki?0.6:1);AU.sfx('whoosh');AU.mode('fly');S.vy=-(110+S.effort*3.2);S.y=yLip;
+      hint(S.effort>70?'飛んだ':S.effort>30?'飛んだ。そこそこ':'ほとんど努力せずに、飛んだ',1500);
+      $('glabel').textContent='ふんばる（長押し）';S.memoT=0.9;
+    }
+  }else if(S.phase==='fly'){
+    ts=0.6;
+    const g=S.hold&&S.stamina>0?105:235;
+    if(S.hold&&S.stamina>0)S.stamina=Math.max(0,S.stamina-dt/S.stDur);
+    $('gfill').style.width=S.stamina*100+'%';
+    S.vy+=g*dt*ts;S.x+=S.vx*dt*ts;S.y+=S.vy*dt*ts;S.ang=Math.atan2(S.vy,S.vx)*0.55;S.ft+=dt;
+    S.age+=dt*0.6;S.dist=(S.x-XL)/PX;
+    S.memoT-=dt;
+    if(S.memoT<=0&&S.memoI<S.picks.length){
+      const p=document.createElement('p');p.textContent=S.picks[S.memoI++];$('memo').appendChild(p);
+      const m=$('memo');while(m.children.length>6)m.firstChild.remove();
+      S.memoT=0.75;
+    }
+    if(Math.random()<0.5)spawn(S.x-10,S.y-40,-40,10,0.6,'#ff5a1f',2);
+    if(S.y>=lavaY-4){
+      S.phase='dead';S.dtimer=0;S.y=lavaY;$('gauge').style.display='none';S.shake=RM?0:14;
+      for(let i=0;i<90;i++)spawn(S.x+(Math.random()-.5)*40,lavaY,(Math.random()-.5)*360,-120-Math.random()*380,1+Math.random()*1.2,Math.random()<.5?'#ffb347':'#ff5a1f',2+Math.random()*4);
+      hint('じゅっ',1200);AU.sfx('lava');AU.mode('off');
+    }
+  }else if(S.phase==='dead'){
+    S.dtimer+=dt;if(S.dtimer>2&&!S.shown){S.shown=true;showResult();AU.sfx('bell')}
+  }
+  // particles
+  const pg=S.phase==='dead'?520:200;
+  for(const p of S.parts){p.life-=dt;p.vy+=(p.c==='#eef3f6'?pg:p.max>1.6&&S.phase!=='dead'?-8:pg)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}
+  S.parts=S.parts.filter(p=>p.life>0);
+  if(S.parts.length>600)S.parts.splice(0,S.parts.length-600);
+  // embers rising from lava
+  const vw=W/sc/S.zoom;
+  if(S.camY+H/sc/S.zoom>lavaY-200&&Math.random()<0.6)
+    spawn(Math.max(XL+20,S.camX+Math.random()*vw),lavaY,(Math.random()-.5)*20,-30-Math.random()*60,1.8+Math.random(),'#ffa040',1+Math.random()*1.6);
+  S.shake*=0.9;
+  // camera
+  const fly=S.phase==='fly'||S.phase==='dead';
+  S.zoom+=((fly?0.52:S.phase==='kick'?0.85:1)-S.zoom)*Math.min(1,dt*3);
+  const k=sc*S.zoom;
+  const tx=S.x-W*(fly?0.32:0.36)/k,ty=fly?Math.min(lavaY-H*0.74/k,S.y-H*0.18/k):S.y-H*0.5/k;
+  if(!S.camInit){S.camX=tx;S.camY=ty;S.camInit=true}
+  S.camX+=(tx-S.camX)*Math.min(1,dt*5);S.camY+=(ty-S.camY)*Math.min(1,dt*(fly?2.2:5));
+  AU.tick(S);
+  // hud
+  $('age').innerHTML=`${Math.floor(S.age)}<small>歳</small><span class="chips">身軽さ ${S.light>0?'+':''}${S.light}　未練 ${S.regret}　寿命 ${S.yrs>0?'+':''}${S.yrs}年</span>${Object.keys(S.ill).length?`<span class="ill">${ILLS.filter(o=>S.ill[o.k]).map(o=>o.s).join('・')}</span>`:''}`;
+  $('meter').textContent=S.phase==='slide'?`坂の終わりまで ${Math.max(0,Math.round((L1-S.x)/PX))} m`:S.phase==='kick'?'登り':`飛距離 ${Math.max(0,S.dist).toFixed(1)} m`;
+}
+
+function ridge(f,amp,base,col,seed){
+  const off=S.camX*f;
+  ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,H);
+  for(let x=0;x<=W+20;x+=16){const w=(x+off)/180;const y=H*base-amp*(0.6*Math.sin(w+seed)+0.3*Math.sin(w*2.3+seed*2)+0.15*Math.sin(w*5.1))-amp*0.4;ctx.lineTo(x,y)}
+  ctx.lineTo(W,H);ctx.fill();
+}
+
+function drawPine(x,y,s){
+  for(let k=0;k<3;k++){
+    const w=s*(0.55-k*0.13),yy=y-k*s*0.3,h=s*0.5;
+    ctx.fillStyle='#152630';ctx.beginPath();ctx.moveTo(x-w,yy);ctx.lineTo(x,yy-h);ctx.lineTo(x+w,yy);ctx.fill();
+    ctx.fillStyle='#d5dee3';ctx.beginPath();ctx.moveTo(x-w*0.35,yy-h*0.65);ctx.lineTo(x,yy-h);ctx.lineTo(x+w*0.35,yy-h*0.65);ctx.fill();
+  }
+  ctx.fillStyle='#2b2022';ctx.fillRect(x-2,y,4,s*0.12);
+}
+
+function drawSkier(){
+  ctx.save();ctx.translate(S.x,S.y);ctx.rotate(S.ang);
+  const fly=S.phase==='fly',c=fly?0.15:S.crouch*0.5+0.15+(S.phase==='kick'?0.2:0);
+  const hipY=-24+c*8,lean=fly?16:8+c*6,t=S.t;
+  // skis
+  ctx.strokeStyle='#9b3a22';ctx.lineWidth=3.5;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-30,0);ctx.lineTo(28,0);ctx.quadraticCurveTo(36,0,38,-6);ctx.stroke();
+  // legs
+  ctx.strokeStyle='#262a36';ctx.lineWidth=6;
+  ctx.beginPath();ctx.moveTo(-4,-2);ctx.lineTo(4+c*8,hipY*0.5);ctx.lineTo(0,hipY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(4,-2);ctx.lineTo(10+c*8,hipY*0.5);ctx.lineTo(4,hipY);ctx.stroke();
+  // body (coat)
+  const shX=lean,shY=hipY-20+c*4;
+  ctx.fillStyle='#43566b';ctx.beginPath();ctx.moveTo(-6,hipY+4);ctx.lineTo(shX-5,shY-2);ctx.lineTo(shX+7,shY);ctx.lineTo(8,hipY+4);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#ffffff22';ctx.beginPath();ctx.moveTo(4,hipY+3);ctx.lineTo(shX+5,shY);ctx.lineTo(shX+7,shY);ctx.lineTo(8,hipY+4);ctx.fill();
+  // scarf trailing
+  ctx.strokeStyle='#ff5a1f';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(shX+2,shY+1);
+  for(let i=1;i<=6;i++){ctx.lineTo(shX+2-i*6,shY+1+Math.sin(t*14-i*0.9)*(1+i*0.7)+i*0.6)}ctx.stroke();
+  // arm + pole
+  ctx.strokeStyle='#384a5d';ctx.lineWidth=4.5;ctx.beginPath();ctx.moveTo(shX,shY+2);ctx.lineTo(shX+10,shY+12);ctx.stroke();
+  ctx.strokeStyle='#8d97a6';ctx.lineWidth=1.6;ctx.beginPath();
+  if(fly){ctx.moveTo(shX+10,shY+12);ctx.lineTo(shX-26,shY+20)}else{ctx.moveTo(shX+10,shY+12);ctx.lineTo(-14,1)}ctx.stroke();
+  // head
+  const hx=shX+5,hy=shY-8;
+  ctx.fillStyle='#e6c3a1';ctx.beginPath();ctx.arc(hx,hy,6.5,0,7);ctx.fill();
+  ctx.fillStyle='#cfd3d8';ctx.fillRect(hx-7,hy-1,3,5);
+  ctx.fillStyle='#b2462b';ctx.beginPath();ctx.arc(hx,hy-1.5,7,Math.PI,0);ctx.fill();
+  ctx.fillStyle='#f2e9df';ctx.beginPath();ctx.arc(hx-3,hy-9,2.6,0,7);ctx.fill();
+  ctx.restore();
+}
+
+function draw(){
+  const p=Math.min(1,S.x/XL),k=sc*S.zoom;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  // sky
+  let gr=ctx.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0a0d1c');gr.addColorStop(0.6,'#1a1d34');gr.addColorStop(1,'#2a2238');
+  ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+  for(const s of stars){ctx.globalAlpha=0.7*(1-p*0.6)*(0.6+0.4*Math.sin(S.t*2+s.x*40));ctx.fillStyle='#fff';ctx.fillRect(((s.x*W-S.camX*0.01)%W+W)%W,s.y*H,s.r,s.r)}
+  ctx.globalAlpha=1;
+  ctx.fillStyle='#f4efe2';ctx.globalAlpha=0.85-p*0.5;ctx.beginPath();ctx.arc(W*0.2,H*0.2,18,0,7);ctx.fill();ctx.globalAlpha=1;
+  ridge(0.04,H*0.12,0.66,'#20233b',1);
+  ridge(0.09,H*0.1,0.78,'#191b2d',4);
+  gr=ctx.createLinearGradient(0,H*0.3,0,H);gr.addColorStop(0,'rgba(255,80,30,0)');gr.addColorStop(1,`rgba(255,80,30,${0.12+p*0.5})`);
+  ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+  ridge(0.16,H*0.08,0.9,p>0.85?'#2a1416':'#141523',7);
+  // world
+  const sh=S.shake?(Math.random()-.5)*S.shake:0;
+  ctx.setTransform(dpr*k,0,0,dpr*k,dpr*(-S.camX*k+sh),dpr*(-S.camY*k+sh));
+  const x0=S.camX-60,x1=S.camX+W/k+60,yb=S.camY+H/k+60;
+  // lava
+  if(x1>XL-80){
+    const lx=Math.max(x0,XL-80);
+    gr=ctx.createLinearGradient(0,lavaY-320,0,lavaY);gr.addColorStop(0,'rgba(255,90,30,0)');gr.addColorStop(1,'rgba(255,110,40,0.4)');
+    ctx.fillStyle=gr;ctx.fillRect(lx,lavaY-320,x1-lx,320);
+    gr=ctx.createLinearGradient(0,lavaY-10,0,lavaY+260);gr.addColorStop(0,'#ffd27a');gr.addColorStop(0.08,'#ff7a2a');gr.addColorStop(0.45,'#c2260d');gr.addColorStop(1,'#3a0a06');
+    ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(lx,yb+300);
+    for(let x=lx;x<=x1;x+=14)ctx.lineTo(x,lavaY+Math.sin(x/38+S.t*2.2)*4+Math.sin(x/91-S.t*1.3)*5);
+    ctx.lineTo(x1,yb+300);ctx.fill();
+    for(let i=0;i<26;i++){
+      const ph=(S.t*0.55+hash(i)*3)%1,bx=XL+40+((i*397+Math.floor(S.t*0.55+hash(i)*3)*911)%5200);
+      if(bx<x0||bx>x1)continue;
+      const r=4+12*hash(i+5)*Math.sin(ph*Math.PI);
+      ctx.fillStyle=ph>0.85?'#ffe3a0':'#ff8a3a';ctx.strokeStyle='#a8200b';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.arc(bx,lavaY-r*0.4,r,Math.PI,0);ctx.fill();ctx.stroke();
+    }
+    // distance poles
+    ctx.font='700 15px "Zen Kaku Gothic New",sans-serif';ctx.textAlign='center';
+    for(let m=50;m<=600;m+=50){
+      const px=XL+m*PX;if(px<x0||px>x1)continue;
+      const K=m===250;
+      ctx.fillStyle='#2a1412';ctx.fillRect(px-2,lavaY-70,4,80);
+      ctx.fillStyle=K?'#ff5a1f':'#f0e6da';ctx.fillRect(px-28,lavaY-96,56,26);
+      ctx.fillStyle=K?'#fff':'#2a1412';ctx.fillText(K?'K点':m+'m',px,lavaY-77);
+    }
+    // previous lives
+    for(const l of lives.slice(-8)){
+      const px=XL+l.d*PX;if(px<x0||px>x1)continue;
+      ctx.strokeStyle='#5a2a20';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(px,lavaY-34);ctx.lineTo(px,lavaY);ctx.moveTo(px-9,lavaY-24);ctx.lineTo(px+9,lavaY-24);ctx.stroke();
+    }
+  }
+  // ground
+  ctx.beginPath();const gs=Math.max(0,x0),ge=Math.min(XL,x1);
+  if(ge>gs){
+    ctx.moveTo(gs,ground(gs));for(let x=gs;x<=ge;x+=10)ctx.lineTo(x,ground(x));ctx.lineTo(ge,ground(ge));
+    if(ge>=XL){const L=yLip;[[XL+8,L+30],[XL-14,L+150],[XL+16,L+300],[XL-8,L+470],[XL+12,L+620],[XL+20,lavaY+20]].forEach(q=>ctx.lineTo(q[0],q[1]))}
+    ctx.lineTo(Math.min(ge,XL+20),yb+800);ctx.lineTo(gs,yb+800);ctx.closePath();
+    ctx.fillStyle='#22202b';ctx.fill();
+    // snow band
+    ctx.beginPath();ctx.moveTo(gs,ground(gs));for(let x=gs;x<=ge;x+=10)ctx.lineTo(x,ground(x));
+    for(let x=ge;x>=gs;x-=10)ctx.lineTo(x,ground(x)+90+Math.sin(x/70)*12);ctx.closePath();
+    gr=ctx.createLinearGradient(0,S.camY,0,S.camY+H/k);gr.addColorStop(0,'#eef3f6');gr.addColorStop(1,'#b9c6d2');
+    ctx.fillStyle=gr;ctx.fill();
+    ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(gs,ground(gs)-1);for(let x=gs;x<=ge;x+=10)ctx.lineTo(x,ground(x)-1);ctx.stroke();
+    // ember tint near the end
+    if(x1>L1-1500){ctx.strokeStyle=`rgba(255,110,50,${Math.min(0.5,(x1-L1+1500)/3000)})`;ctx.lineWidth=3;ctx.stroke()}
+  }
+  // trees
+  for(let i=Math.floor(x0/190)-1;i<x1/190+1;i++){
+    if(i<0||hash(i)<0.45)continue;const tx=i*190+hash(i+11)*120;if(tx>L1-200)continue;
+    drawPine(tx,ground(tx)+4,50+hash(i+2)*60);
+  }
+  // signposts
+  ctx.font='700 13px "Zen Kaku Gothic New",sans-serif';ctx.textAlign='center';
+  S.forks.forEach((f,i)=>{if(f.x<x0||f.x>x1)return;const gy=ground(f.x);
+    ctx.fillStyle='#4a3326';ctx.fillRect(f.x-2,gy-78,4,80);
+    ctx.fillStyle='#d9c3a0';ctx.beginPath();ctx.moveTo(f.x-36,gy-92);ctx.lineTo(f.x+30,gy-92);ctx.lineTo(f.x+40,gy-82);ctx.lineTo(f.x+30,gy-72);ctx.lineTo(f.x-36,gy-72);ctx.fill();
+    ctx.fillStyle=f.win?'#b8860b':'#3a2418';ctx.fillText(f.win?'当選':`分かれ道 ${i+1}`,f.x-2,gy-77);});
+  // kicker sign
+  if(L1>x0&&L1<x1){const gy=ground(L1);ctx.fillStyle='#4a3326';ctx.fillRect(L1-2,gy-80,4,82);ctx.fillStyle='#ff5a1f';ctx.fillRect(L1-34,gy-98,68,24);ctx.fillStyle='#fff';ctx.fillText('最後の登り',L1,gy-81)}
+  if(S.phase!=='dead'||S.dtimer<0.1)drawSkier();
+  for(const q of S.parts){ctx.globalAlpha=Math.max(0,q.life/q.max);ctx.fillStyle=q.c;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,7);ctx.fill()}
+  ctx.globalAlpha=1;
+  // vignette
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  gr=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.max(W,H)*0.75);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,0.45)');
+  ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+  if(S.phase==='dead'){ctx.fillStyle=`rgba(255,70,20,${Math.max(0,0.5-S.dtimer*0.3)})`;ctx.fillRect(0,0,W,H)}
+}
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const br=t=>t.replace(/([。、])(?=.)/g,'$1<br>');
+function showResult(){
+  const d=Math.max(0,+S.dist.toFixed(1)),age=Math.floor(S.age),dec=S.decided||0,tot=S.forks.length,ef=Math.round(S.effort);
+  lives.push({d,age});try{localStorage.setItem('kudari-lives',JSON.stringify(lives.slice(-30)))}catch(e){}
+  const rank=[...lives].sort((a,b)=>b.d-a.d).findIndex(l=>l===lives[lives.length-1])+1;
+  let line=dec===tot&&ef>=75?'決めたことは全部やった。努力もした。それでも、ちゃんとマグマに落ちた。'
+    :dec<=1?'ほとんど何も決めないまま、ここまで来た。マグマはそれを気にしなかった。'
+    :ef<30?'最後の登りで、力を抜いた。それでも浮いた。少しだけ。'
+    :'できることはやった。行き先は、みんなと同じだった。';
+  $('rescard').innerHTML=`<div class="rtop"><h2>享年 ${age}</h2><p class="small">${(`寿命 ${S.yrs>0?'+':''}${S.yrs}年`+(Object.keys(S.ill).length?'　'+ILLS.filter(o=>S.ill[o.k]).map(o=>o.t).join('・'):''))}</p>
+    <div class="stats"><div><b>${d.toFixed(1)} m</b>飛距離</div><div><b>${dec} / ${tot}</b>決めたこと</div><div><b>${ef}</b>努力</div><div><b>${S.light>0?'+':''}${S.light}</b>身軽さ</div><div><b>${S.regret}</b>未練</div></div></div><div class="rmid">
+    <ul>${S.picks.filter((t,i)=>S.pflag[i]).map(t=>`<li>${br(esc(t))}</li>`).join('')}${tot-dec>0?`<li>決めないまま通り過ぎた分かれ道が、<br>${tot-dec}つ。</li>`:''}</ul>
+    <p>${br(line)}</p><p class="small">${br((S.regret>=3?'未練が重くて、空中でうまく踏んばれなかった。':S.regret<=-3?'心残りが少なかったぶん、長く浮いていられた。':'')+(S.light>=4?'身軽だったぶん、遠くまで飛んだ。':S.light<=-3?'荷物が多くて、あまり飛べなかった。':''))}</p></div><div class="rbot"><p class="last">ほんの数秒、<br>たしかに浮いていた。</p>
+    <p class="small">${br(lives.length>1?`これまでの ${lives.length} 回の人生のうち、${rank} 番目に遠くまで飛んだ。どれも同じマグマに落ちた。`:'この人生をやり直すことはできない。')}</p>
+    <button class="go" id="again">別の人生を始める</button></div>`;
+  $('memo').innerHTML='';$('res').hidden=false;$('again').onclick=()=>{$('res').hidden=true;reset();AU.mode('slide')};$('rescard').scrollTop=0;$('again').focus({preventScroll:true});
+}
+
+reset();S.phase='title';
+$('start').onclick=()=>{$('intro').hidden=true;AU.start();reset();AU.mode('slide')};
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(S.phase!=='title')update(dt);else{S.t+=dt;S.camX=S.x-W*0.36/sc;S.camY=S.y-H*0.5/sc}
+  draw();requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
