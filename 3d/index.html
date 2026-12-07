@@ -25,7 +25,7 @@ h1{order:1}#snd{order:2;margin-left:auto;}header p{order:3;flex-basis:100%}#snd{
 .wrap{max-width:1140px;margin:0 auto;padding:0 max(4vw,14px) 28px}
 #stage{position:relative;width:100%;aspect-ratio:16/9;min-height:440px;max-height:78vh;border-radius:14px;overflow:hidden;background:var(--night);box-shadow:0 0 0 1px #ffffff14,0 30px 80px -30px #ff5a1f55;touch-action:none;user-select:none;-webkit-user-select:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
-#flash.gone{background:#000}
+#flash.gone{background:#000}#flash.heaven{background:radial-gradient(ellipse at 50% 0%,#fffdf2,#fff3d6 55%,#ffe2b0)}
 #flash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 60%,#ffd27a,#ff5a1f 45%,#7a1206)}
 #nogl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--night)}
 #nogl[hidden]{display:none}
@@ -36,6 +36,7 @@ h1{order:1}#snd{order:2;margin-left:auto;}header p{order:3;flex-basis:100%}#snd{
 #hud{position:absolute;left:16px;top:12px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:12px}
 #age{font:800 30px/1 "Shippori Mincho",serif;text-shadow:0 2px 10px #000a}
 #age .chips i{font-style:normal;white-space:nowrap;margin-right:.9em;display:inline-block;margin-top:3px}#age .stg{display:flex;align-items:center;gap:7px;margin-top:9px;font:500 12px/1 "Zen Kaku Gothic New",sans-serif;color:#c9d1de}#age .stg em{font-style:normal;white-space:nowrap}#age .stg{white-space:nowrap}#age .stg .n{color:#fff;min-width:1.2em}#age .stg b{display:flex;gap:3px}#age .stg b i{width:13px;height:9px;border-radius:2px;background:#ffffff24;box-shadow:inset 0 0 0 1px #ffffff14}#age .stg b i.on{background:var(--c);box-shadow:0 0 6px var(--c)}
+#age .chips i.low{color:#ff8a6a}
 #age .chips{display:block;font:400 13px/1 "Zen Kaku Gothic New",sans-serif;color:#c9d1de;margin-top:8px}
 #age small{font-size:15px;margin-left:2px}
 #meter{font-size:14px;color:#cfd6e2;text-align:right;text-shadow:0 1px 6px #000}
@@ -50,7 +51,7 @@ h1{order:1}#snd{order:2;margin-left:auto;}header p{order:3;flex-basis:100%}#snd{
 #memo p{margin:0 0 6px;font:500 clamp(14px,1.6vw,17px)/1.45 "Shippori Mincho",serif;color:#fff3e6;text-shadow:0 2px 10px #000;animation:in .9s ease-out both}
 @keyframes in{from{opacity:0;transform:translateY(10px)}}
 #choice{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(620px,94%);background:#0b0e19e6;border:1px solid #ffffff22;border-radius:14px;padding:14px 14px 12px;display:none;backdrop-filter:blur(4px)}
-#choice button em.st{display:block;font-style:normal;font-size:11px;color:#ffab80;margin-top:3px;letter-spacing:.04em}#choice button em.rest{color:#9fd3b0}
+#choice button em.st{display:block;font-style:normal;font-size:11px;color:#ffab80;margin-top:3px;letter-spacing:.04em}#choice button em.rest{color:#9fd3b0}#choice button em.st i{font-style:normal;margin-left:.7em;color:#ffd27a}#choice button em.st i.mp{color:#8fd8ff}
 #choice .q{font:500 16px/1.4 "Shippori Mincho",serif;text-align:center;margin:0 0 10px;color:#dfe5ee}
 #choice .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 button{font:700 16px/1.3 "Zen Kaku Gothic New",sans-serif;color:var(--ink);background:#1d2338;border:1px solid #ffffff2a;border-radius:10px;min-height:52px;padding:10px 12px;cursor:pointer}
@@ -110,7 +111,7 @@ button kbd{display:block;font:400 12px/1 "Zen Kaku Gothic New";color:var(--dim);
     <h2>人生下り坂ゲーム 3D</h2>
     <p>49歳から、下り坂。</p>
     <p>分かれ道で、残りの人生でやることを選ぶ。<br>坂の終わりで連打して、飛ぶ。</p>
-    <p>目標は、享年88歳（米寿）の大往生。</p><p class="small" id="best"></p>
+    <p>目標は、享年88歳（米寿）の大往生。<br><span style="opacity:.7;font-size:.9em">100歳を越えたら、その先がある。</span></p><p class="small" id="best"></p>
     <p class="small">止まれない。やり直せない。下はマグマ。</p>
     <button class="go" id="start">滑りだす</button>
   </div></div>
@@ -257,8 +258,10 @@ const ageParts=a=>{const y=Math.floor(a);let r=(a-y)*365.25*86400;const d=Math.f
 const NF=6,FX=i=>900+i*1100;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const ST2=new Set(['富士山に登る','マラソンに出る','オーロラを見に行く','一人旅に出る','夫婦で旅行する','田舎に移住する','大学に入り直す','一人でカフェを開く','最後にサーキットを走る','ジムで筋トレをはじめる','最後まで店を開ける','義理の親を最後まで看る','書きかけの小説を書き終える','韓国ドラマのロケ地に行く','推し活をはじめる','リモートで地方に住む','実家に戻る','ソロキャンプをはじめる','畑を借りる','豪遊する']),ST1=new Set(['毎朝血圧を測る','病院に行く','疎遠な兄に電話する','海を見に行く','庭に柿の木を植える','部屋を片付ける','好きだったと伝える','健康診断に行く','実家を売る','犬を飼う','自分史を書く','ピアノを習いはじめる','同窓会に行く','遺言書を書く','孫に会いに行く','借りた本を返す','父の墓参りに行く','店をたたむ','持ち物をぜんぶ寄付する','若い人に仕事を教える','断捨離する','コレクションを完成させる','あの店のラーメンをもう一度食べる','ありがとうを言って回る','あの人に謝る','離婚届を出す','図書館に通う','タバコをやめる','母に手紙を書く','昔の恋人を探す','借金を返す','料理を覚える','日記をつける','釣りを始める','盆栽を始める','弟と和解する','歯を全部治す','自分の葬式を計画する','毎朝ラジオ体操をする','好きな歌手のライブに行く','秘密を打ち明ける','英会話をやる','生成AIを勉強する','YouTubeで発信する','マッチングアプリをやってみる','新NISAで投資をはじめる','サウナにハマる','デジタル遺品を整理する','孫とオンラインゲームをする','エンディングノートを書く','ドローンを飛ばす','子どもと温泉旅行に行く','フラダンスを習う','宝塚に通う','編み物で孫にセーターを編む','ヨガをはじめる','そば打ちをはじめる','家事を一から習う','近所の坂をゆっくり歩く','宇宙の本を読む','着物を仕立てる']),stCost=l=>ST2.has(l)?2:ST1.has(l)?1:0;
-const stTag=l=>{const c=stCost(l);return c?`<em class="st">体力 -${c}</em>`:'<em class="st rest">体力 +1</em>'};
-const stGauge=()=>{if(S.phase==='fly'||S.phase==='dead')return '';const v=Math.ceil(S.st-1e-6),c=v>=6?'#7fd49b':S.st>=3?'#f2c14e':'#ff5a3c';let p='';for(let i=0;i<10;i++)p+=`<i${i<v?' class="on"':''}></i>`;return `<span class="stg"><em>体力</em><b style="--c:${c}">${p}</b><em class="n">${v}</em></span>`};
+const MONEY={'富士山に登る':-10,'マラソンに出る':-5,'オーロラを見に行く':-80,'一人旅に出る':-50,'夫婦で旅行する':-100,'田舎に移住する':-300,'大学に入り直す':-400,'一人でカフェを開く':-800,'最後にサーキットを走る':-100,'ジムで筋トレをはじめる':-30,'最後まで店を開ける':-200,'韓国ドラマのロケ地に行く':-40,'推し活をはじめる':-150,'実家に戻る':100,'ソロキャンプをはじめる':-30,'畑を借りる':-20,'豪遊する':5000,'宝くじを買い続ける':-30,'貯金を使い切る':-1000,'実家を売る':1500,'店をたたむ':100,'借金を返す':-300,'ライカを買う':-150,'最新のスマホに買い替える':-20,'新NISAで投資をはじめる':150,'着物を仕立てる':-100,'高いハンドバッグを買う':-80,'老人ホームに入る':-1000,'歯を全部治す':-150,'入れ歯で妥協する':-30,'電動自転車を買う':-15,'ドローンを飛ばす':-20,'サウナにハマる':-30,'犬を飼う':-100,'ピアノを習いはじめる':-60,'自分の葬式を計画する':-150,'子どもと温泉旅行に行く':-30,'フラダンスを習う':-30,'宝塚に通う':-100,'ネイルをしてもらう':-10,'義理の親を最後まで看る':-300,'化粧水をいいものに変える':-10,'シミ取りに行く':-10,'育毛剤を買う':-10,'好きな歌手のライブに行く':-5,'孫に会いに行く':-10,'お年玉を多めに送る':-30,'サブスクを全部解約する':10,'定年まで同じ会社にいる':500,'都会に残る':-100,'病院に行く':-50,'英会話をやる':-30,'持ち物をぜんぶ寄付する':-50,'子どもに遺す':0,'リモートで地方に住む':-50,'ヨガをはじめる':-20,'整体に通う':-20,'そば打ちをはじめる':-20,'デジタル遺品を整理する':0};
+const yen=n=>{n=Math.round(n);const a=Math.abs(n);return (a>=10000?(a/10000).toFixed(a%10000?1:0)+'億':a.toLocaleString())+'万円'};
+const stTag=l=>{const c=stCost(l),m=MONEY[l]||0,ms=m?`<i class="${m<0?'mn':'mp'}">${m<0?'-':'+'}${yen(m)}</i>`:'';return c?`<em class="st">体力 -${c}${ms}</em>`:`<em class="st rest">体力 +1${ms}</em>`};
+const stGauge=()=>{if(S.phase==='fly'||S.phase==='dead'||S.phase==='heaven')return '';const v=Math.ceil(S.st-1e-6),c=v>=6?'#7fd49b':S.st>=3?'#f2c14e':'#ff5a3c';let p='';for(let i=0;i<10;i++)p+=`<i${i<v?' class="on"':''}></i>`;return `<span class="stg"><em>体力</em><b style="--c:${c}">${p}</b><em class="n">${v}</em></span>`};
 const toFork=(f,i)=>{if(Math.random()<.5)f=[f[1],f[0]];return{a:f[0][0],ad:f[0][1],al:f[0][2],ar:f[0][3],b:f[1][0],bd:f[1][1],bl:f[1][2],br:f[1][3],x:FX(i)}};
 const BPF=[['毎朝血圧を測る','毎朝、血圧を測った。少し高めだった。',0,0],['血圧計は箱のままにする','血圧計は、箱に入ったままだった。',0,0]];
 const HEADF=[['病院に行く','念のため病院に行った。間に合った。',-1,0],['頭痛薬で済ませる','頭痛薬を飲んだ。',0,0]];
@@ -606,12 +609,12 @@ R3=(()=>{
     if(goalSign&&S.phase!=='fly'&&S.phase!=='dead'){scene.remove(goalSign);goalSign=null}
     syncForks();
     for(const f of S.forks||[])if(f.grp){const o=latAt(f.x);f.grp.forEach(g=>{g.position.x=g.userData.bx+o;g.position.y=Hh(o,f.x)})}
-    const t=S.t,p=Math.min(1,Math.max(0,S.x/XL)),fly=S.phase==='fly',dead=S.phase==='dead',gone=S.phase==='gone';
+    const t=S.t,p=Math.min(1,Math.max(0,S.x/XL)),fly=S.phase==='fly',dead=S.phase==='dead',gone=S.phase==='gone',heaven=S.phase==='heaven';
     const sp0=splitAt(S.x),lt=sp0?latAt(S.x):(S.laneUntil&&S.x<S.laneUntil)?S.laneT*6.5:0;laneX+=(lt-laneX)*Math.min(1,dt*(sp0?8:2.2));
-    const rd=fly||dead||gone?null:roadAt(S.x);S.roadMul=rd?THEMES[rd.th].mul:1;
+    const rd=fly||dead||gone||heaven?null:roadAt(S.x);S.roadMul=rd?THEMES[rd.th].mul:1;
     if(rd&&S.roadShown!==rd.i){S.roadShown=rd.i;hint(THEMES[rd.th].name+'に入った',1300)}
     const deep=rd&&rd.th==='deep',foggy=rd&&rd.th==='fog';
-    if(fly||dead){
+    if(fly||dead||heaven){
       eye.set(laneX,dead?-lavaY*M+0.6:-S.y*M+1.65,-S.x*M);
       v3.set(0,-S.vy,-S.vx).normalize();look.copy(eye).addScaledVector(v3,30);look.y-=dead?0:5;
     }else{
@@ -619,6 +622,7 @@ R3=(()=>{
       eye.set(laneX+Math.sin(t*0.7)*0.25,surf(S.x)+1.7-S.crouch*0.35+bob,-S.x*M);
       look.set(splitAt(S.x+260)?latAt(S.x+260):laneX*0.5,surf(S.x+260)+0.8,-(S.x+260)*M);
     }
+    if(heaven){look.set(eye.x,eye.y+30,eye.z-12)}
     if(gone){if(!S.g0)S.g0=[eye.x,eye.y,eye.z];const g=S.gT,ox=S.gside*Math.min(1,g/0.7)**2*10,dy=Math.max(0,g-0.5)**2*26;
       eye.set(S.g0[0]+ox,S.g0[1]-dy,S.g0[2]-g*5);look.set(eye.x+S.gside*6,eye.y-2-g*8,eye.z-7)}
     if(!init){lookS.copy(look);init=true}
@@ -628,7 +632,7 @@ R3=(()=>{
     const fov=fly?86:dead?90:72+Math.min(10,S.v/90);cam.fov+=(fov-cam.fov)*Math.min(1,dt*2);cam.updateProjectionMatrix();
     sky.position.copy(cam.position);
     // 終盤ほど赤く
-    const heat=fly||dead?1:Math.max(0,(p-0.6)/0.4);
+    const heat=fly||dead||heaven?1:Math.max(0,(p-0.6)/0.4);
     skyU.glow.value=heat*0.9;scene.fog.color.copy(fogA).lerp(fogB,heat);scene.fog.far+=((fly||dead?2000:foggy?110:560)-scene.fog.far)*Math.min(1,dt*2);scene.fog.near=foggy?8:40;
     hemi.groundColor.setRGB(0.16+heat*0.5,0.11+heat*0.1,0.13);
     lavaLight.position.set(0,-lavaY*M+40,cam.position.z-120);lavaLight.intensity=heat*2.2;
@@ -649,7 +653,7 @@ R3=(()=>{
     arms.forEach((a,i)=>{const tx=fly?0.6:-plant*0.32+crouch*0.18;a.rotation.x+=(tx-a.rotation.x)*Math.min(1,dt*10);a.position.y=-0.62+(fly?-0.12:0)+Math.sin(t*9+i)*0.006*S.v/400});
     const sp=scarfG.attributes.position.array,amp=fly?0.18:0.06+S.v/6000;
     for(let i=0;i<sp.length;i+=3){const yy=scarf0[i+1];sp[i+2]=scarf0[i+2]+Math.sin(t*14-yy*12)*amp*(0.25-yy)*1.6}scarfG.attributes.position.needsUpdate=true;
-    $('flash').classList.toggle('gone',gone);$('flash').style.opacity=gone?Math.min(1,Math.max(0,(S.gT-0.15)*1.4)):dead?Math.max(0,0.85-S.dtimer*0.35):0;
+    $('flash').classList.toggle('gone',gone);$('flash').classList.toggle('heaven',heaven);$('flash').style.opacity=heaven?Math.min(1,S.hT*0.35):gone?Math.min(1,Math.max(0,(S.gT-0.15)*1.4)):dead?Math.max(0,0.85-S.dtimer*0.35):0;
     renderer.render(scene,cam);
   }
   return {render,resize};
@@ -659,7 +663,7 @@ R3=(()=>{
 resize();
 
 function reset(){
-  Object.assign(S,{phase:'slide',hosp:false,won:false,st0:false,reborn:0,beiju:false,goalD:0,doom:0,bp:0,gT:0,g0:null,gvy:0,gside:1,x:40,y:ground(40),v:170,vx:0,vy:0,ang:0,age:49,picks:[],pflag:[],sides:[],roadShown:-1,roadMul:1,fork:0,forks:deal(),yrs:0,ill:{},illQ:shuffle(ILLS).slice(0,2).map((o,i,arr)=>({...o,x:0})),lotto:false,shown:false,st:8,light:0,regret:0,decided:0,capHint:false,choosing:false,ctime:0,
+  Object.assign(S,{phase:'slide',money:2000,broke:false,hT:0,hosp:false,won:false,st0:false,reborn:0,beiju:false,goalD:0,doom:0,bp:0,gT:0,g0:null,gvy:0,gside:1,x:40,y:ground(40),v:170,vx:0,vy:0,ang:0,age:49,picks:[],pflag:[],sides:[],roadShown:-1,roadMul:1,fork:0,forks:deal(),yrs:0,ill:{},illQ:shuffle(ILLS).slice(0,2).map((o,i,arr)=>({...o,x:0})),lotto:false,shown:false,st:8,light:0,regret:0,decided:0,capHint:false,choosing:false,ctime:0,
     effort:0,crouch:0,stamina:1,hold:false,t:0,ft:0,memoT:0,memoI:0,dtimer:0,parts:[],shake:0,zoom:1,camX:0,camY:0,camInit:false,dist:0});
   {const xs=shuffle(ILLX).slice(0,2).sort((a,b)=>a-b);S.illQ.forEach((o,i)=>o.x=xs[i])}
   stage.classList.remove('blur');AU.deaf(false);
@@ -684,9 +688,10 @@ function pick(k){
   if(k!=null)S.decided++;S.pflag.push(k!=null);
   const lab=k===0?f.a:k===1?f.b:'',dy=k==null?-1:(YRS[lab]||0);
   const sc=k==null?0:stCost(lab),st0=S.st;S.st=Math.max(0,Math.min(10,S.st+(k==null?0:sc?-sc:1)));if(S.st===0)S.st0=true;
+  const dm=k==null?0:(MONEY[lab]||0);let bk=false;S.money+=dm-150;if(S.money<=0){if(!S.broke){S.broke=true;bk=true;S.yrs-=2;S.st=Math.max(0,S.st-2)}else if(dm<0)S.regret+=1;S.money=0}
   S.light+=dl;S.regret+=dr;S.yrs+=dy;
   if(lab==='宝くじを買い続ける'&&Math.random()<0.4)S.forks.push({...LOTTO});
-  const fx=[S.st<st0?(S.st===0?'体力が尽きた':`体力を${st0-S.st}使った`):S.st>st0?'ひと休みして、体力が戻った':'',dl>0?'身軽になった':dl<0?'荷物が増えた':'',dr>0?'未練が残った':dr<0?'心残りがひとつ減った':'',dy>0?`寿命が${dy}年のびた`:dy<0?`寿命が${-dy}年縮んだ`:''].filter(Boolean);
+  const fx=[bk?'お金が尽きた。寿命が2年縮んだ':'',dm<0?`${yen(-dm)}使った`:dm>0?`${yen(dm)}入った`:'',S.st<st0?(S.st===0?'体力が尽きた':`体力を${st0-S.st}使った`):S.st>st0?'ひと休みして、体力が戻った':'',dl>0?'身軽になった':dl<0?'荷物が増えた':'',dr>0?'未練が残った':dr<0?'心残りがひとつ減った':'',dy>0?`寿命が${dy}年のびた`:dy<0?`寿命が${-dy}年縮んだ`:''].filter(Boolean);
   hint(k==null?'決められず、流されるまま道を進んだ\n未練が残った。寿命が1年縮んだ':fx.join('\n')||'特に何も変わらなかった',1500);
   AU.sfx(k==null?'miss':dy<0?'down':'pick');
   if(lab==='毎朝血圧を測る')S.bp=1;
@@ -743,6 +748,7 @@ function update(dt){
     $('gfill').style.width=S.st*10+'%';$('gfill').style.setProperty('--c',S.st>=6?'#7fd49b':S.st>=3?'#f2c14e':'#ff5a3c');
     S.vy+=g*dt*ts;S.x+=S.vx*dt*ts;S.y+=S.vy*dt*ts;S.ang=Math.atan2(S.vy,S.vx)*0.55;S.ft+=dt;
     S.dist=(S.x-XL)/PX;S.age=S.lipAge+Math.max(0,S.dist)/AIR;
+    if(S.age>=100){S.phase='heaven';S.hT=0;$('gauge').style.display='none';hint('100歳を越えた。\n光に包まれた',2200);AU.sfx('fanfare');AU.mode('off');return}
     if(!S.beiju&&S.age>=GOAL){S.beiju=true;hint('米寿を越えた。\n大往生',1800);AU.sfx('fanfare')}
     S.memoT-=dt;
     if(S.memoT<=0&&S.memoI<S.picks.length){
@@ -756,6 +762,9 @@ function update(dt){
       for(let i=0;i<90;i++)spawn(S.x+(Math.random()-.5)*40,lavaY,(Math.random()-.5)*360,-120-Math.random()*380,1+Math.random()*1.2,Math.random()<.5?'#ffb347':'#ff5a1f',2+Math.random()*4);
       hint('じゅっ',1200);AU.sfx('lava');AU.mode('off');
     }
+  }else if(S.phase==='heaven'){
+    S.hT+=dt;S.vy+=(-70-S.vy)*Math.min(1,dt*2);S.y+=S.vy*dt;S.x+=S.vx*0.15*dt;S.ang*=0.95;
+    if(S.hT>3.2&&!S.shown){S.shown=true;showResult();AU.sfx('bell')}
   }else if(S.phase==='gone'){
     S.gT+=dt;S.gvy+=900*dt;S.y+=S.gvy*dt;S.x+=S.v*0.25*dt;S.ang+=dt*5;
     if(S.gT>2.6&&!S.shown){S.shown=true;showResult();AU.sfx('bell')}
@@ -778,32 +787,33 @@ function update(dt){
   const k=sc*S.zoom;
   const tx=S.x-W*(fly?0.32:0.36)/k,ty=fly?Math.min(lavaY-H*0.74/k,S.y-H*0.18/k):S.y-H*0.5/k;
   if(!S.camInit){S.camX=tx;S.camY=ty;S.camInit=true}
-  if(S.phase!=='gone')S.camX+=(tx-S.camX)*Math.min(1,dt*5);if(S.phase!=='gone')S.camY+=(ty-S.camY)*Math.min(1,dt*(fly?2.2:5));
+  if(S.phase!=='gone'&&S.phase!=='heaven')S.camX+=(tx-S.camX)*Math.min(1,dt*5);if(S.phase!=='gone'&&S.phase!=='heaven')S.camY+=(ty-S.camY)*Math.min(1,dt*(fly?2.2:5));
   AU.tick(S);
   // hud
-  {const A=ageParts(S.age);$('age').innerHTML=`${A.y}<small>歳</small>${S.phase==='fly'||S.phase==='dead'?` ${A.d}<small>日</small> <small class="sec">${A.h}時間${A.m}分${A.s}秒</small>`:''}${stGauge()}<span class="chips"><i>身軽さ ${S.light>0?'+':''}${S.light}</i><i>未練 ${S.regret}</i><i>寿命 ${S.yrs>0?'+':''}${S.yrs}年</i></span>${Object.keys(S.ill).length?`<span class="ill">${ILLS.filter(o=>S.ill[o.k]).map(o=>o.s).join('・')}</span>`:''}`;}
-  $('meter').textContent=S.phase==='gone'?'':S.phase==='slide'?`坂の終わりまで ${Math.max(0,Math.round((L1-S.x)/PX))} m`:S.phase==='kick'?'登り':`飛距離 ${Math.max(0,S.dist).toFixed(1)} m`;
+  {const A=ageParts(S.age);$('age').innerHTML=`${A.y}<small>歳</small>${S.phase==='fly'||S.phase==='dead'||S.phase==='heaven'?` ${A.d}<small>日</small> <small class="sec">${A.h}時間${A.m}分${A.s}秒</small>`:''}${stGauge()}<span class="chips"><i class="${S.money<300?'low':''}">資産 ${yen(S.money)}</i><i>身軽さ ${S.light>0?'+':''}${S.light}</i><i>未練 ${S.regret}</i><i>寿命 ${S.yrs>0?'+':''}${S.yrs}年</i></span>${Object.keys(S.ill).length?`<span class="ill">${ILLS.filter(o=>S.ill[o.k]).map(o=>o.s).join('・')}</span>`:''}`;}
+  $('meter').textContent=S.phase==='gone'||S.phase==='heaven'?'':S.phase==='slide'?`坂の終わりまで ${Math.max(0,Math.round((L1-S.x)/PX))} m`:S.phase==='kick'?'登り':`飛距離 ${Math.max(0,S.dist).toFixed(1)} m`;
 }
 
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const br=t=>t.replace(/([。、])(?=.)/g,'$1<br>');
 function showResult(){
   const d=Math.max(0,+S.dist.toFixed(1)),A=ageParts(S.age),age=+S.age.toFixed(6),air=Math.floor(S.age-S.lipAge),dec=S.decided||0,tot=S.phase==='gone'?S.fork:S.forks.length,ef=Math.round(S.effort);
-  lives.push({d,age});const gone0=S.phase==='gone',rn=saveKarma({gone:gone0,age:S.age}),newT=award({age:S.age,gone:gone0,d:gone0?0:d,ef,dec,tot,n:rn});try{localStorage.setItem('kudari-lives',JSON.stringify(lives.slice(-30)))}catch(e){}
+  const gone0=S.phase==='gone',hv0=S.phase==='heaven';lives.push(hv0?{d,age,h:1}:{d,age});const newT=award({age:S.age,gone:gone0,heaven:hv0,d:gone0?0:d,ef,dec,tot});try{localStorage.setItem('kudari-lives',JSON.stringify(lives.slice(-30)))}catch(e){}
   const rank=[...lives].sort((a,b)=>b.age-a.age).findIndex(l=>l===lives[lives.length-1])+1;
   let line=dec===tot&&ef>=75?'決めたことは全部やった。努力もした。それでも、ちゃんとマグマに落ちた。'
     :dec<=1?'ほとんど何も決めないまま、ここまで来た。マグマはそれを気にしなかった。'
     :ef<30?'最後の登りで、力を抜いた。それでも浮いた。少しだけ。'
     :'できることはやった。行き先は、みんなと同じだった。';
-  const gone=S.phase==='gone';const ttl=gone?['突然死',0]:S.age>=100?['百寿の大往生',1]:S.age>=99?['白寿の大往生',1]:S.age>=GOAL?['米寿の大往生',1]:[(()=>{const r=GOAL-S.age,y=Math.floor(r),dd=Math.floor((r-y)*365);return `大往生まで、あと ${y?y+'年 ':''}${dd}日`})(),0];
+  const gone=S.phase==='gone';const heaven=S.phase==='heaven';const ttl=heaven?['天国エンド　転生',1]:gone?['突然死',0]:S.age>=99?['白寿の大往生',1]:S.age>=GOAL?['米寿の大往生',1]:[(()=>{const r=GOAL-S.age,y=Math.floor(r),dd=Math.floor((r-y)*365);return `大往生まで、あと ${y?y+'年 ':''}${dd}日`})(),0];
+  if(heaven)line='100歳を越えた。マグマに落ちる前に、光に包まれた。別の誰かとして、また生まれる。';
   if(gone)line='頭痛薬で済ませた。坂の途中で、横の崖に落ちた。マグマにすら、たどり着けなかった。';
-  $('rescard').innerHTML=`<div class="rtop"><p class="ttl${ttl[1]?'':' no'}">${ttl[1]?'クリア　':''}${ttl[0]}</p><h2>享年 ${A.y}歳</h2><p class="agesub">${A.d}日 ${A.h}時間 ${A.m}分 ${A.s}秒</p><p class="small">${(`寿命 ${S.yrs>0?'+':''}${S.yrs}年　${gone?'飛ばなかった':`空中で +${air}年`}`+(Object.keys(S.ill).length?'　'+ILLS.filter(o=>S.ill[o.k]).map(o=>o.t).join('・'):''))}</p>
+  $('rescard').innerHTML=`<div class="rtop"><p class="ttl${ttl[1]?'':' no'}">${ttl[1]?'クリア　':''}${ttl[0]}</p><h2>享年 ${A.y}歳</h2><p class="agesub">${A.d}日 ${A.h}時間 ${A.m}分 ${A.s}秒</p><p class="small">${(`寿命 ${S.yrs>0?'+':''}${S.yrs}年　${gone?'飛ばなかった':`空中で +${air}年`}　遺した資産 ${yen(S.money)}`+(Object.keys(S.ill).length?'　'+ILLS.filter(o=>S.ill[o.k]).map(o=>o.t).join('・'):''))}</p>
     <div class="stats"><div><b>${gone?'―':d.toFixed(1)+' m'}</b>飛距離</div><div><b>${dec} / ${tot}</b>決めたこと</div><div><b>${gone?'―':ef}</b>努力</div><div><b>${S.light>0?'+':''}${S.light}</b>身軽さ</div><div><b>${S.regret}</b>未練</div></div></div><div class="rmid">
     <ul>${S.picks.filter((t,i)=>S.pflag[i]).map(t=>`<li>${br(esc(t))}</li>`).join('')}${tot-dec>0?`<li>決めないまま通り過ぎた分かれ道が、<br>${tot-dec}つ。</li>`:''}</ul>
-    <p>${br(line)}</p><p class="small">${br(gone?'':(S.regret>=3?'未練が重くて、空中でうまく踏んばれなかった。':S.regret<=-3?'心残りが少なかったぶん、長く浮いていられた。':'')+(S.stLip<=2?'体力が残っていなくて、最後の登りで力が入らなかった。':S.stLip>=8?'体力を残していたぶん、最後の登りで踏んばれた。':'')+(S.light>=4?'身軽だったぶん、遠くまで飛んだ。':S.light<=-3?'荷物が多くて、あまり飛べなかった。':''))}</p></div><div class="rbot"><p class="last">${gone?'浮くことも、なかった。':ttl[1]?'大往生。<br>それでも、ちゃんとマグマに落ちた。':'ほんの数秒、<br>たしかに浮いていた。'}</p>
+    <p>${br(line)}</p><p class="small">${br((S.broke?'お金は途中で尽きた。':S.money>=5000?'たくさん遺した。使い道は、もう選べない。':S.money<100?'ほとんど使い切った。ちょうどよかった。':'')+(gone?'':(S.regret>=3?'未練が重くて、空中でうまく踏んばれなかった。':S.regret<=-3?'心残りが少なかったぶん、長く浮いていられた。':'')+(S.stLip<=2?'体力が残っていなくて、最後の登りで力が入らなかった。':S.stLip>=8?'体力を残していたぶん、最後の登りで踏んばれた。':'')+(S.light>=4?'身軽だったぶん、遠くまで飛んだ。':S.light<=-3?'荷物が多くて、あまり飛べなかった。':'')))}</p></div><div class="rbot"><p class="last">${heaven?'マグマには、<br>落ちなかった。':gone?'浮くことも、なかった。':ttl[1]?'大往生。<br>それでも、ちゃんとマグマに落ちた。':'ほんの数秒、<br>たしかに浮いていた。'}</p>
     <p class="small">${br(lives.length>1?`これまでの ${lives.length} 回の人生のうち、${rank} 番目に長生きした。どれも同じマグマに落ちた。`:'この人生をやり直すことはできない。')}</p>
-    ${newT.length?`<p class="newt">トロフィー獲得：${newT.join('、')}</p>`:''}<button class="go" id="again">転生する</button></div>`;
-  $('memo').innerHTML='';$('res').hidden=false;$('again').onclick=()=>{$('res').hidden=true;reset();karma();AU.mode('slide')};$('rescard').scrollTop=0;$('again').focus({preventScroll:true});
+    ${newT.length?`<p class="newt">トロフィー獲得：${newT.join('、')}</p>`:''}<button class="go" id="again">別の人生を始める</button></div>`;
+  $('memo').innerHTML='';$('res').hidden=false;$('again').onclick=()=>{$('res').hidden=true;reset();AU.mode('slide')};$('rescard').scrollTop=0;$('again').focus({preventScroll:true});
 }
 
 reset();S.phase='title';
@@ -813,8 +823,8 @@ const TRO=[
  ['first','はじめての下り坂','一度、人生を終える',c=>true],
  ['beiju','米寿の大往生','享年88歳以上',c=>c.age>=88],
  ['hakuju','白寿','享年99歳以上',c=>c.age>=99],
- ['hyaku','百寿','享年100歳以上',c=>c.age>=100],
- ['young','早すぎた','70歳未満でマグマへ',c=>!c.gone&&c.age<70],
+ ['heaven','天国エンド','100歳を越えて、転生する',c=>c.heaven],
+ ['young','早すぎた','70歳未満でマグマへ',c=>!c.gone&&!c.heaven&&c.age<70],
  ['gone','突然死','頭痛薬で済ませる',c=>c.gone],
  ['hosp','間に合った','頭痛で病院に行く',c=>S.hosp],
  ['lotto','三億円','宝くじが当たる',c=>S.won],
@@ -828,31 +838,27 @@ const TRO=[
  ['light','身軽','身軽さ+5以上',c=>S.light>=5],
  ['clean','未練なし','未練-4以下',c=>S.regret<=-4],
  ['heavy','未練まみれ','未練+5以上',c=>S.regret>=5],
- ['reborn5','輪廻','5回転生する',c=>c.n>=5],
- ['reborn20','解脱できない','20回転生する',c=>c.n>=20],
+ ['zero','使い切った','資産100万円未満で人生を終える',c=>!S.broke&&S.money<100],
+ ['rich','億を遺す','資産1億円以上を遺す',c=>S.money>=10000],
+ ['broke','老後破産','途中でお金が尽きる',c=>S.broke],
+ ['ten','十人十色','10回の人生を終える',c=>lives.length>=10],
 ];
 let TROG={};try{TROG=JSON.parse(localStorage.getItem('kudari-trophy')||'{}')}catch(e){TROG={}}
 function getKarma(){try{return JSON.parse(localStorage.getItem('kudari-karma')||'null')}catch(e){return null}}
 function award(c){const nw=[];for(const [id,nm,,f] of TRO)if(!TROG[id]&&f(c)){TROG[id]=Date.now();nw.push(nm)}
   try{localStorage.setItem('kudari-trophy',JSON.stringify(TROG))}catch(e){}return nw}
-function saveKarma(c){const k=getKarma(),n=(k&&k.n||0)+1;
-  const kind=c.gone?'gone':c.age>=GOAL?'clear':S.regret>=3?'regret':S.light>=3?'light':'none';
-  try{localStorage.setItem('kudari-karma',JSON.stringify({n,age:Math.floor(c.age),kind}))}catch(e){}return n}
-function karma(){const k=getKarma();S.reborn=k?k.n:0;if(!k)return;
-  const m={clear:['徳を積んだので、体力 +2',()=>{S.st=Math.min(10,S.st+2)}],gone:['頭痛のことは、体が覚えている',()=>{S.bp=1}],
-    regret:['前世の未練を、少し持ってきた',()=>{S.regret+=1}],light:['身軽さを、少し持ってきた',()=>{S.light+=1}],none:['なにも持ってこなかった',()=>{}]}[k.kind]||['',()=>{}];
-  m[1]();hint(`転生 ${k.n}回目\n前世は享年${k.age}。${m[0]}`,2800)}
 function openCfg(){PAUSE=true;const got=TRO.filter(t=>TROG[t[0]]).length,k=getKarma();
-  $('cfgsum').textContent=`トロフィー ${got} / ${TRO.length}　転生 ${k?k.n:0} 回　大往生 ${lives.filter(l=>l.age>=GOAL).length} 回`;
+  $('cfgsum').textContent=`トロフィー ${got} / ${TRO.length}　天国エンド ${lives.filter(l=>l.h).length} 回　大往生 ${lives.filter(l=>l.age>=GOAL).length} 回`;
   $('tro').innerHTML=TRO.map(([id,nm,ds])=>`<div class="${TROG[id]?'got':''}"><b>${nm}</b><span>${ds}</span></div>`).join('');
   $('cfg').hidden=false;$('cfgx').focus({preventScroll:true})}
 function closeCfg(){$('cfg').hidden=true;PAUSE=false}
 $('cfgb').onclick=openCfg;$('cfgx').onclick=closeCfg;
-$('wipe').onclick=()=>{if(!confirm('これまでの人生、トロフィー、転生の記録をすべて消しますか？'))return;
+$('wipe').onclick=()=>{const w=$('wipe');if(!w.dataset.armed){w.dataset.armed='1';w.textContent='本当に消す（もう一度押す）';setTimeout(()=>{w.dataset.armed='';w.textContent='記録を消す'},4000);return}
+  w.dataset.armed='';w.textContent='消しました';
   for(const k of ['kudari-lives','kudari-trophy','kudari-karma'])try{localStorage.removeItem(k)}catch(e){}
   lives.length=0;TROG={};openCfg();const b=document.getElementById('best');if(b)b.textContent=''};
 
-$('start').onclick=()=>{$('intro').hidden=true;AU.start();reset();karma();AU.mode('slide')};
+$('start').onclick=()=>{$('intro').hidden=true;AU.start();reset();AU.mode('slide')};
 let last=performance.now();
 function loop(now){
   const dt=Math.min(0.05,(now-last)/1000);last=now;
