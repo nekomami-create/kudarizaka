@@ -251,6 +251,12 @@ const ILLS=[
  {k:'wasure',t:'物忘れが増えた',d:'迷っていられる時間が短くなった',s:'物忘れ'},
  {k:'iki',t:'息切れがする',d:'空中でふんばりが続かない',s:'息切れ'}];
 const ILLX=[1700,3000,4300,5600];
+const ILLR={'マラソンに出る':[['hiza'],['iki']],'富士山に登る':[['hiza'],[]],'フラダンスを習う':[['hiza','koshi'],[]],'最後にサーキットを走る':[['mimi','koshi'],[]],'家でゴロゴロする':[['hiza','iki','wasure'],[]],'ジムで筋トレをはじめる':[[],['hiza','koshi','iki']],'毎朝ラジオ体操をする':[[],['hiza','koshi','iki']],'ヨガをはじめる':[[],['koshi','hiza','iki']],'整体に通う':[[],['koshi']],'近所の坂をゆっくり歩く':[[],['hiza','iki']],'電動自転車を買う':[[],['hiza']],'庭に柿の木を植える':[['koshi'],[]],'畑を借りる':[['koshi'],[]],'義理の親を最後まで看る':[['koshi'],[]],'そば打ちをはじめる':[['koshi'],[]],'盆栽を始める':[['koshi'],[]],'釣りを始める':[['koshi'],[]],'動画配信を見続ける':[['eye'],[]],'YouTubeで発信する':[['eye'],[]],'コメント欄だけ読む':[['eye'],[]],'孫とオンラインゲームをする':[['eye'],[]],'最新のスマホに買い替える':[['eye'],[]],'編み物で孫にセーターを編む':[['eye'],[]],'宇宙の本を読む':[['eye'],[]],'健康診断に行く':[[],['eye','iki']],'ガラケーに戻す':[[],['eye']],'歯を全部治す':[[],['wasure']],'好きな歌手のライブに行く':[['mimi'],[]],'レコードを聴き直す':[['mimi'],[]],'ドローンを飛ばす':[['mimi'],[]],'一人で静かに暮らす':[['wasure','mimi'],[]],'今日を記録しない':[['wasure'],[]],'機械は若い人に任せる':[['wasure'],[]],'老人ホームに入る':[['wasure'],[]],'日記をつける':[[],['wasure']],'英会話をやる':[[],['wasure']],'生成AIを勉強する':[['eye'],['wasure']],'ピアノを習いはじめる':[[],['wasure']],'大学に入り直す':[[],['wasure']],'自分史を書く':[[],['wasure']],'図書館に通う':[['eye'],['wasure']],'最後の一本を吸う':[['iki'],[]],'タバコをやめる':[[],['iki']],'ベランダで缶ビールを飲む':[['iki'],[]],'好きなものを食べる':[['iki'],[]],'サウナにハマる':[[],['iki']],'ソロキャンプをはじめる':[[],['iki']]};
+function rollIll(){const labs=S.labs||[];let hw=0.6;const c=[];
+  for(const l of labs){const r=ILLR[l];if(r&&r[1].length)hw+=0.5}
+  for(const il of ILLS){if(S.ill[il.k])continue;let w=1,why='';for(const l of labs){const r=ILLR[l];if(!r)continue;if(r[0].includes(il.k)){w+=1.5;why=l}if(r[1].includes(il.k))w*=0.35}c.push([il,w,why])}
+  let x=Math.random()*(hw+c.reduce((a,b)=>a+b[1],0));if((x-=hw)<0)return null;for(const e of c)if((x-=e[1])<0)return e;return null}
+
 const LOTTO={a:'豪遊する',ad:'宝くじが当たった。豪遊した。三日で飽きた。',al:-2,ar:-1,b:'こっそり全部寄付する',bd:'宝くじが当たった。こっそり全部寄付した。',bl:2,br:-2,win:true,x:6850};
 // 空中で 20m 飛ぶごとに 1 年生きる
 const AIR=20;
@@ -664,7 +670,7 @@ R3=(()=>{
 resize();
 
 function reset(){
-  Object.assign(S,{phase:'slide',cause:'',money:2000,broke:false,hT:0,hosp:false,won:false,st0:false,reborn:0,beiju:false,goalD:0,doom:0,bp:0,gT:0,g0:null,gvy:0,gside:1,x:40,y:ground(40),v:170,vx:0,vy:0,ang:0,age:49,picks:[],pflag:[],sides:[],roadShown:-1,roadMul:1,fork:0,forks:deal(),yrs:0,ill:{},illQ:shuffle(ILLS).slice(0,2).map((o,i,arr)=>({...o,x:0})),lotto:false,shown:false,st:8,light:0,regret:0,decided:0,capHint:false,choosing:false,ctime:0,
+  Object.assign(S,{phase:'slide',labs:[],cause:'',money:2000,broke:false,hT:0,hosp:false,won:false,st0:false,reborn:0,beiju:false,goalD:0,doom:0,bp:0,gT:0,g0:null,gvy:0,gside:1,x:40,y:ground(40),v:170,vx:0,vy:0,ang:0,age:49,picks:[],pflag:[],sides:[],roadShown:-1,roadMul:1,fork:0,forks:deal(),yrs:0,ill:{},illQ:shuffle(ILLS).slice(0,2).map((o,i,arr)=>({...o,x:0})),lotto:false,shown:false,st:8,light:0,regret:0,decided:0,capHint:false,choosing:false,ctime:0,
     effort:0,crouch:0,stamina:1,hold:false,t:0,ft:0,memoT:0,memoI:0,dtimer:0,parts:[],shake:0,zoom:1,camX:0,camY:0,camInit:false,dist:0});
   {const xs=shuffle(ILLX).slice(0,2).sort((a,b)=>a-b);S.illQ.forEach((o,i)=>o.x=xs[i])}
   stage.classList.remove('blur');AU.deaf(false);
@@ -696,6 +702,7 @@ function pick(k){
   const fx=[nisa?(dm>0?`投資で${yen(dm)}増えた`:`投資で${yen(-dm)}減った`):lab==='貯金を使い切る'?'貯金を全部使った':dm<0?`${yen(-dm)}使った`:dm>0?`${yen(dm)}入った`:'',S.st<st0?(S.st===0?'体力が尽きた':`体力を${st0-S.st}使った`):S.st>st0?'ひと休みして、体力が戻った':'',dl>0?'身軽になった':dl<0?'荷物が増えた':'',dr>0?'未練が残った':dr<0?'心残りがひとつ減った':'',dy>0?`寿命が${dy}年のびた`:dy<0?`寿命が${-dy}年縮んだ`:''].filter(Boolean);
   hint(k==null?'決められず、流されるまま道を進んだ\n未練が残った。寿命が1年縮んだ':fx.join('\n')||'特に何も変わらなかった',1500);
   AU.sfx(k==null?'miss':dy<0?'down':'pick');
+  if(lab)S.labs.push(lab);
   if(lab==='毎朝血圧を測る')S.bp=1;
   if(f.head&&lab==='頭痛薬で済ませる'){S.doom=S.x+320;hint('薬を飲んだ。少し楽になった',1500)}
   if(f.head&&lab==='病院に行く')S.hosp=true;if(f.head&&lab==='病院に行く')hint('念のため、病院に行った。\n間に合った。寿命がのびた',1700);
@@ -724,7 +731,7 @@ function update(dt){
   S.t+=dt;let ts=1;
   if(S.phase==='slide'){
     if(S.choosing){ts=0.18;S.ctime-=dt;$('tfill').style.width=Math.max(0,S.ctime/S.CT*100)+'%';if(S.ctime<=0||S.x>S.forks[S.fork].x+90)pick(null)}
-    for(const o of S.illQ)if(!S.ill[o.k]&&S.x>o.x&&!S.choosing){S.ill[o.k]=1;S.yrs-=1;hint(`${o.t}\n${o.d}`,1800);AU.sfx('ouch');if(o.k==='eye')stage.classList.add('blur');if(o.k==='mimi')AU.deaf(true)}
+    for(const q of S.illQ)if(!q.done&&S.x>q.x&&!S.choosing){q.done=1;const r=rollIll();if(r){const o=r[0];S.ill[o.k]=1;S.yrs-=1;hint(`${o.t}\n${o.d}${r[2]?`\n「${r[2]}」がたたったのかも`:''}`,2200);AU.sfx('ouch');if(o.k==='eye')stage.classList.add('blur');if(o.k==='mimi')AU.deaf(true)}}
     const a=Math.atan(slope(S.x));
     S.v+=(250*(1+0.06*S.light)*(S.ill.hiza?0.82:1)*(S.roadMul||1)*Math.sin(a)-0.2*S.v)*dt*ts;
     S.x+=S.v*Math.cos(a)*dt*ts;S.y=ground(S.x);S.ang=a;
@@ -844,6 +851,7 @@ const TRO=[
  ['zero','使い切った','資産100万円未満で人生を終える',c=>!S.broke&&S.money<100],
  ['rich','億を遺す','資産1億円以上を遺す',c=>S.money>=10000],
  ['broke','のたれ死に','お金が尽きる',c=>S.broke],
+ ['healthy','無病息災','持病なしで人生を終える',c=>!Object.keys(S.ill).length],
  ['ten','十人十色','10回の人生を終える',c=>lives.length>=10],
 ];
 let TROG={};try{TROG=JSON.parse(localStorage.getItem('kudari-trophy')||'{}')}catch(e){TROG={}}
