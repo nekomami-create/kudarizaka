@@ -79,7 +79,7 @@ button kbd{display:block;font:400 12px/1 "Zen Kaku Gothic New";color:var(--dim);
 #cfg .sum{text-align:center;color:#c9d1de;font-size:13px;margin-bottom:10px}
 #cfg .tro{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin:0 0 12px}
 #cfg .tro div{border:1px solid #ffffff1c;border-radius:10px;padding:8px 10px;background:#ffffff08;opacity:.45}
-#cfg .tro div.got{opacity:1;border-color:#f2c14e88;background:linear-gradient(135deg,#f2c14e22,#ffffff06)}
+#cfg .tro div.hid{border-style:dashed}#cfg .tro div.hid b{color:#ffffff99;letter-spacing:.2em}#cfg .tro div.got{opacity:1;border-color:#f2c14e88;background:linear-gradient(135deg,#f2c14e22,#ffffff06)}
 #cfg .tro b{display:block;font:700 14px/1.3 "Shippori Mincho",serif;color:#fff}#cfg .tro div.got b::before{content:"★ ";color:#f2c14e}
 #cfg .tro h3{grid-column:1/-1;margin:8px 0 0;font:700 13px/1 "Zen Kaku Gothic New",sans-serif;color:#f2c14e;letter-spacing:.15em}#cfg .tro h3:first-child{margin-top:0}
 #cfg .tpn{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 10px;color:#c9d1de;font-size:13px}#cfg .tpn button{min-height:34px;padding:4px 14px;font-size:13px}
@@ -734,18 +734,18 @@ const TRO=[
  // 記録
  ['ten','十人十色','10回の人生を終える',c=>lives.length>=10,'記録'],
  ['thirty','三十人三十色','30回の人生を終える',c=>lives.length>=30,'記録'],
- ['ends','いろんな終わり方','マグマ・突然死・のたれ死に・天国エンドをすべて見る',c=>TROG.first&&TROG.gone&&TROG.broke&&TROG.heaven,'記録'],
+ ['ends','いろんな終わり方','4種類の終わり方をすべて見る',c=>TROG.first&&TROG.gone&&TROG.broke&&TROG.heaven,'記録'],
  ['half','コレクター','トロフィーを半分集める',c=>TRO.filter(t=>TROG[t[0]]).length>=TRO.length/2,'記録'],
 ];
 let TPG=0;const TPAGES=[['終わり方','飛び方','生き方'],['お金','からだ','3D版','記録']];
-function drawTro(){$('tro').innerHTML=TPAGES[TPG].map(cat=>`<h3>${cat}</h3>`+TRO.filter(t=>t[4]===cat).map(([id,nm,ds])=>`<div class="${TROG[id]?'got':''}"><b>${nm}</b><span>${ds}</span></div>`).join('')).join('');
+function drawTro(){$('tro').innerHTML=TPAGES[TPG].map(cat=>`<h3>${cat}</h3>`+TRO.filter(t=>t[4]===cat).map(([id,nm,ds])=>{const h=HIDE.has(id)&&!TROG[id];return `<div class="${TROG[id]?'got':''}${h?' hid':''}"><b>${h?'？？？':nm}</b><span>${h?'隠しトロフィー':ds}</span></div>`}).join('')).join('');
   $('tpg').textContent=`${TPG+1} / ${TPAGES.length}`;$('tro').scrollTop=0}
-let TROG={};try{TROG=JSON.parse(localStorage.getItem('kudari-trophy')||'{}')}catch(e){TROG={}}
+const HIDE=new Set(['heaven']);let TROG={};try{TROG=JSON.parse(localStorage.getItem('kudari-trophy')||'{}')}catch(e){TROG={}}
 function getKarma(){try{return JSON.parse(localStorage.getItem('kudari-karma')||'null')}catch(e){return null}}
 function award(c){const nw=[];for(const [id,nm,,f] of TRO)if(!TROG[id]&&f(c)){TROG[id]=Date.now();nw.push(nm)}
   try{localStorage.setItem('kudari-trophy',JSON.stringify(TROG))}catch(e){}return nw}
 function openCfg(){PAUSE=true;const got=TRO.filter(t=>TROG[t[0]]).length,k=getKarma();
-  $('cfgsum').textContent=`トロフィー ${got} / ${TRO.length}　天国エンド ${lives.filter(l=>l.h).length} 回　大往生 ${lives.filter(l=>l.age>=GOAL).length} 回`;
+  $('cfgsum').textContent=`トロフィー ${got} / ${TRO.length}　${TROG.heaven?`天国エンド ${lives.filter(l=>l.h).length} 回　`:''}大往生 ${lives.filter(l=>l.age>=GOAL).length} 回`;
   drawTro();
   $('cfg').hidden=false;$('cfgx').focus({preventScroll:true})}
 function closeCfg(){$('cfg').hidden=true;PAUSE=false}
