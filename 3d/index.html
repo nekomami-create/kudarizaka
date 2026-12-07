@@ -96,7 +96,7 @@ button kbd{display:block;font:400 12px/1 "Zen Kaku Gothic New";color:var(--dim);
 </style>
 </head>
 <body>
-<header><h1>人生下り坂ゲーム <span class="v3">3D</span></h1><p>人生の後半を滑りおりて、最後に一回だけ飛ぶ。下はマグマ。<a class="alt" href="../">2D版はこちら</a></p><button id="cfgb" type="button">設定</button><button id="snd" type="button" aria-pressed="true">音：オン</button></header>
+<header><h1>人生下り坂ゲーム <span class="v3">3D</span></h1><p>人生の後半を滑りおりて、最後に一回だけ飛ぶ。下はマグマ。<a class="alt" href="../">2D版はこちら</a></p><button id="cfgb" type="button" aria-label="トロフィー" title="トロフィー">🏆</button><button id="snd" type="button" aria-pressed="true">音：オン</button></header>
 <div class="wrap">
 <div id="stage">
   <canvas id="cv"></canvas><div id="flash"></div><div id="nogl" hidden>この端末では3D表示が使えませんでした。<a href="../">2D版</a>で遊べます。</div>
@@ -115,7 +115,7 @@ button kbd{display:block;font:400 12px/1 "Zen Kaku Gothic New";color:var(--dim);
     <p class="small">止まれない。やり直せない。下はマグマ。</p>
     <button class="go" id="start">滑りだす</button>
   </div></div>
-  <div class="ov" id="cfg" hidden><div class="card"><h2>設定</h2><p class="sum" id="cfgsum"></p><div class="tro" id="tro"></div>
+  <div class="ov" id="cfg" hidden><div class="card"><h2>🏆 トロフィー</h2><p class="sum" id="cfgsum"></p><div class="tro" id="tro"></div>
     <div class="row"><button type="button" id="wipe">記録を消す</button><button type="button" class="go" id="cfgx">閉じる</button></div></div></div>
   <div class="ov" id="res" hidden><div class="card" id="rescard"></div></div>
 </div>
