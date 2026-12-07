@@ -213,7 +213,7 @@ const POOL=[
  [['エプロンを新調する','エプロンを新調した。台所に立つのが少し楽しくなった。',0,-1],['ジャージで外に出る','ジャージで外に出た。もう着替えなかった。',2,0]]
 ];
 // 寿命への効き目（年）。載っていないものは 0
-const YRS={'健康診断に行く':3,'好きなものを食べる':-3,'タバコをやめる':4,'最後の一本を吸う':-2,'毎朝ラジオ体操をする':2,'マラソンに出る':-1,'富士山に登る':-1,'近所の坂をゆっくり歩く':2,
+const YRS={'毎朝血圧を測る':1,'病院に行く':3,'健康診断に行く':3,'好きなものを食べる':-3,'タバコをやめる':4,'最後の一本を吸う':-2,'毎朝ラジオ体操をする':2,'マラソンに出る':-1,'富士山に登る':-1,'近所の坂をゆっくり歩く':2,
  '犬を飼う':2,'一人で静かに暮らす':-2,'歯を全部治す':2,'入れ歯で妥協する':-1,'運転免許を返納する':1,'もう少し運転する':-1,'老人ホームに入る':2,'自宅で粘る':-1,'畑を借りる':2,
  '料理を覚える':2,'毎日同じ定食を食べる':-2,'田舎に移住する':1,'都会に残る':-1,'夫婦で旅行する':1,'同窓会に行く':1,'反省を続ける':-2,'自分を褒める':1,'好きだったと伝える':1,'墓まで持っていく':-1,
  '秘密を打ち明ける':1,'秘密は秘密のまま':-1,'借金を返す':1,'踏み倒す':-1,'貯金を使い切る':-1,'離婚届を出す':1,'添い遂げる':1,'釣りを始める':1,'宝くじを買い続ける':-1,'ありがとうを言って回る':1,
@@ -233,16 +233,20 @@ const AIR=20;
 const ageParts=a=>{const y=Math.floor(a);let r=(a-y)*365.25*86400;const d=Math.floor(r/86400);r-=d*86400;const h=Math.floor(r/3600);r-=h*3600;const m=Math.floor(r/60);return{y,d,h,m,s:Math.floor(r-m*60)}};
 const NF=6,FX=i=>900+i*1100;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const ST2=new Set(['富士山に登る','マラソンに出る','オーロラを見に行く','一人旅に出る','夫婦で旅行する','田舎に移住する','大学に入り直す','一人でカフェを開く','最後にサーキットを走る','ジムで筋トレをはじめる','最後まで店を開ける','義理の親を最後まで看る','書きかけの小説を書き終える','韓国ドラマのロケ地に行く','推し活をはじめる','リモートで地方に住む','実家に戻る','ソロキャンプをはじめる','畑を借りる','豪遊する']),ST1=new Set(['疎遠な兄に電話する','海を見に行く','庭に柿の木を植える','部屋を片付ける','好きだったと伝える','健康診断に行く','実家を売る','犬を飼う','自分史を書く','ピアノを習いはじめる','同窓会に行く','遺言書を書く','孫に会いに行く','借りた本を返す','父の墓参りに行く','店をたたむ','持ち物をぜんぶ寄付する','若い人に仕事を教える','断捨離する','コレクションを完成させる','あの店のラーメンをもう一度食べる','ありがとうを言って回る','あの人に謝る','離婚届を出す','図書館に通う','タバコをやめる','母に手紙を書く','昔の恋人を探す','借金を返す','料理を覚える','日記をつける','釣りを始める','盆栽を始める','弟と和解する','歯を全部治す','自分の葬式を計画する','毎朝ラジオ体操をする','好きな歌手のライブに行く','秘密を打ち明ける','英会話をやる','生成AIを勉強する','YouTubeで発信する','マッチングアプリをやってみる','新NISAで投資をはじめる','サウナにハマる','デジタル遺品を整理する','孫とオンラインゲームをする','エンディングノートを書く','ドローンを飛ばす','子どもと温泉旅行に行く','フラダンスを習う','宝塚に通う','編み物で孫にセーターを編む','ヨガをはじめる','そば打ちをはじめる','家事を一から習う','近所の坂をゆっくり歩く','宇宙の本を読む','着物を仕立てる']),stCost=l=>ST2.has(l)?2:ST1.has(l)?1:0;
+const ST2=new Set(['富士山に登る','マラソンに出る','オーロラを見に行く','一人旅に出る','夫婦で旅行する','田舎に移住する','大学に入り直す','一人でカフェを開く','最後にサーキットを走る','ジムで筋トレをはじめる','最後まで店を開ける','義理の親を最後まで看る','書きかけの小説を書き終える','韓国ドラマのロケ地に行く','推し活をはじめる','リモートで地方に住む','実家に戻る','ソロキャンプをはじめる','畑を借りる','豪遊する']),ST1=new Set(['毎朝血圧を測る','病院に行く','疎遠な兄に電話する','海を見に行く','庭に柿の木を植える','部屋を片付ける','好きだったと伝える','健康診断に行く','実家を売る','犬を飼う','自分史を書く','ピアノを習いはじめる','同窓会に行く','遺言書を書く','孫に会いに行く','借りた本を返す','父の墓参りに行く','店をたたむ','持ち物をぜんぶ寄付する','若い人に仕事を教える','断捨離する','コレクションを完成させる','あの店のラーメンをもう一度食べる','ありがとうを言って回る','あの人に謝る','離婚届を出す','図書館に通う','タバコをやめる','母に手紙を書く','昔の恋人を探す','借金を返す','料理を覚える','日記をつける','釣りを始める','盆栽を始める','弟と和解する','歯を全部治す','自分の葬式を計画する','毎朝ラジオ体操をする','好きな歌手のライブに行く','秘密を打ち明ける','英会話をやる','生成AIを勉強する','YouTubeで発信する','マッチングアプリをやってみる','新NISAで投資をはじめる','サウナにハマる','デジタル遺品を整理する','孫とオンラインゲームをする','エンディングノートを書く','ドローンを飛ばす','子どもと温泉旅行に行く','フラダンスを習う','宝塚に通う','編み物で孫にセーターを編む','ヨガをはじめる','そば打ちをはじめる','家事を一から習う','近所の坂をゆっくり歩く','宇宙の本を読む','着物を仕立てる']),stCost=l=>ST2.has(l)?2:ST1.has(l)?1:0;
 const stTag=l=>{const c=stCost(l);return c?`<em class="st">体力 -${c}</em>`:'<em class="st rest">体力 +1</em>'};
 const stGauge=()=>{if(S.phase==='fly'||S.phase==='dead')return '';const v=Math.ceil(S.st-1e-6),c=v>=6?'#7fd49b':S.st>=3?'#f2c14e':'#ff5a3c';let p='';for(let i=0;i<10;i++)p+=`<i${i<v?' class="on"':''}></i>`;return `<span class="stg"><em>体力</em><b style="--c:${c}">${p}</b><em class="n">${v}</em></span>`};
 const toFork=(f,i)=>{if(Math.random()<.5)f=[f[1],f[0]];return{a:f[0][0],ad:f[0][1],al:f[0][2],ar:f[0][3],b:f[1][0],bd:f[1][1],bl:f[1][2],br:f[1][3],x:FX(i)}};
+const BPF=[['毎朝血圧を測る','毎朝、血圧を測った。少し高めだった。',0,0],['血圧計は箱のままにする','血圧計は、箱に入ったままだった。',0,0]];
+const HEADF=[['病院に行く','念のため病院に行った。間に合った。',-1,0],['頭痛薬で済ませる','頭痛薬を飲んだ。',0,0]];
 function deal(){
   const out=shuffle(POOL).slice(0,NF);
   // 宝くじの分かれ道は少し出やすく
   const lt=POOL.find(f=>f[0][0]==='宝くじを買い続ける'||f[1][0]==='宝くじを買い続ける');
   if(!out.includes(lt)&&Math.random()<0.35)out[Math.random()*NF|0]=lt;
-  return out.map(toFork);
+  const r=out.map(toFork);
+  if(Math.random()<0.3){r[1]={...toFork(BPF,1),bpf:true};const hi=Math.random()<.5?3:4;r[hi]={...toFork(HEADF,hi),head:true}}
+  return r;
 }
 
 
@@ -336,7 +340,7 @@ let lives=[];
 try{lives=JSON.parse(localStorage.getItem('kudari-lives')||'[]')}catch(e){lives=[]}
 
 function reset(){
-  Object.assign(S,{phase:'slide',x:40,y:ground(40),v:170,vx:0,vy:0,ang:0,age:49,picks:[],pflag:[],fork:0,forks:deal(),yrs:0,ill:{},illQ:shuffle(ILLS).slice(0,2).map((o,i,arr)=>({...o,x:0})),lotto:false,shown:false,st:8,light:0,regret:0,decided:0,capHint:false,choosing:false,ctime:0,
+  Object.assign(S,{phase:'slide',doom:0,bp:0,gT:0,g0:null,gvy:0,gside:1,x:40,y:ground(40),v:170,vx:0,vy:0,ang:0,age:49,picks:[],pflag:[],fork:0,forks:deal(),yrs:0,ill:{},illQ:shuffle(ILLS).slice(0,2).map((o,i,arr)=>({...o,x:0})),lotto:false,shown:false,st:8,light:0,regret:0,decided:0,capHint:false,choosing:false,ctime:0,
     effort:0,crouch:0,stamina:1,hold:false,t:0,ft:0,memoT:0,memoI:0,dtimer:0,parts:[],shake:0,zoom:1,camX:0,camY:0,camInit:false,dist:0});
   {const xs=shuffle(ILLX).slice(0,2).sort((a,b)=>a-b);S.illQ.forEach((o,i)=>o.x=xs[i])}
   stage.classList.remove('blur');AU.deaf(false);
@@ -346,7 +350,7 @@ function hint(s,ms){const h=$('hint');h.textContent=s;h.classList.toggle('on',!!
 
 function openChoice(){
   const f=S.forks[S.fork];S.choosing=true;S.ctime=S.CT=S.ill.wasure?2.6:4.2;
-  $('q').textContent=f.win?'宝くじが当たった! 3億円。どうする？':`分かれ道 ${S.fork+1}/${NF}　残りの人生で、どちらをやる？`;
+  $('q').textContent=f.head?`頭が、割れるように痛い。${S.bp?'今朝の血圧、いつもよりずっと高かった。':''}どうする？`:f.win?'宝くじが当たった! 3億円。どうする？':`分かれ道 ${S.fork+1}/${NF}　残りの人生で、どちらをやる？`;
   if(f.win){AU.sfx('fanfare');hint('宝くじが当たった!',1600)}
   $('ca').innerHTML=`${f.a}${stTag(f.a)}<kbd>←</kbd>`;$('cb').innerHTML=`${f.b}${stTag(f.b)}<kbd>→</kbd>`;
   $('choice').style.display='block';
@@ -364,12 +368,15 @@ function pick(k){
   const fx=[S.st<st0?(S.st===0?'体力が尽きた':`体力を${st0-S.st}使った`):S.st>st0?'ひと休みして、体力が戻った':'',dl>0?'身軽になった':dl<0?'荷物が増えた':'',dr>0?'未練が残った':dr<0?'心残りがひとつ減った':'',dy>0?`寿命が${dy}年のびた`:dy<0?`寿命が${-dy}年縮んだ`:''].filter(Boolean);
   hint(k==null?'決められなかった。未練が残った。寿命が1年縮んだ':fx.join('\n')||'特に何も変わらなかった',1500);
   AU.sfx(k==null?'miss':dy<0?'down':'pick');
+  if(lab==='毎朝血圧を測る')S.bp=1;
+  if(f.head&&lab==='頭痛薬で済ませる'){S.doom=S.x+320;hint('薬を飲んだ。少し楽になった',1500)}
+  if(f.head&&lab==='病院に行く')hint('念のため、病院に行った。\n間に合った。寿命がのびた',1700);
   S.choosing=false;S.fork++;$('choice').style.display='none';
 }
 $('ca').onclick=()=>pick(0);$('cb').onclick=()=>pick(1);
 
 function press(){
-  if(S.phase==='kick'){const cap=(S.ill.koshi?78:89)*(0.5+0.05*S.st);S.effort+=(cap-S.effort)*(S.ill.koshi?0.08:0.11);S.crouch=1;AU.sfx('tap',S.effort);if(S.effort>cap-5&&!S.capHint){S.capHint=true;hint('どれだけ頑張っても、満タンにはならない',1600)}}
+  if(S.phase==='kick'){const e0=S.effort,cap=(S.ill.koshi?78:89)*(0.5+0.05*S.st);S.effort+=(cap-S.effort)*(S.ill.koshi?0.08:0.11);S.crouch=1;S.st=Math.min(10,S.st+(S.effort-e0)/45);AU.sfx('tap',S.effort);if(S.effort>cap-5&&!S.capHint){S.capHint=true;hint('どれだけ頑張っても、満タンにはならない',1600)}}
   else if(S.phase==='fly'){S.hold=true}
 }
 function release(){S.hold=false}
@@ -393,9 +400,10 @@ function update(dt){
     S.v+=(250*(1+0.06*S.light)*(S.ill.hiza?0.82:1)*Math.sin(a)-0.2*S.v)*dt*ts;
     S.x+=S.v*Math.cos(a)*dt*ts;S.y=ground(S.x);S.ang=a;
     S.age=49+S.x/XL*18+S.yrs;
+    if(S.doom&&S.x>=S.doom&&!S.choosing){S.phase='gone';S.gT=0;S.gvy=-90;S.gside=Math.random()<.5?-1:1;hint('急に、視界が横に傾いた',1800);AU.sfx('ouch');AU.mode('off');return}
     if(!S.choosing&&S.fork<S.forks.length&&S.x>S.forks[S.fork].x-300)openChoice();
     if(Math.random()<0.8)spawn(S.x-22,S.y-2,-S.v*0.25+Math.random()*40,-Math.random()*70,0.5,'#eef3f6',1.5+Math.random()*2);
-    if(S.x>=L1){S.phase='kick';if(S.choosing)pick(null);hint(S.st<=2?'最後の登り。体力が、もうほとんど残っていない':'最後の登り。連打で、努力を仕込め',1800);AU.mode('kick');$('gauge').style.display='block';$('glabel').textContent='努力'}
+    if(S.x>=L1){S.phase='kick';if(S.choosing)pick(null);hint(S.st<=2?'最後の登り。体力が、もうほとんど残っていない':'最後の登り。連打で、努力を仕込め',1800);AU.mode('kick');$('gauge').style.display='block';$('glabel').textContent='努力（体力も少し戻る）'}
   }else if(S.phase==='kick'){
     ts=0.32;const a=Math.atan(slope(S.x));
     S.v=Math.max(260,S.v+(250*Math.sin(a)-0.2*S.v)*dt*ts);
@@ -426,6 +434,9 @@ function update(dt){
       for(let i=0;i<90;i++)spawn(S.x+(Math.random()-.5)*40,lavaY,(Math.random()-.5)*360,-120-Math.random()*380,1+Math.random()*1.2,Math.random()<.5?'#ffb347':'#ff5a1f',2+Math.random()*4);
       hint('じゅっ',1200);AU.sfx('lava');AU.mode('off');
     }
+  }else if(S.phase==='gone'){
+    S.gT+=dt;S.gvy+=900*dt;S.y+=S.gvy*dt;S.x+=S.v*0.25*dt;S.ang+=dt*5;
+    if(S.gT>2.6&&!S.shown){S.shown=true;showResult();AU.sfx('bell')}
   }else if(S.phase==='dead'){
     S.dtimer+=dt;if(S.dtimer>2&&!S.shown){S.shown=true;showResult();AU.sfx('bell')}
   }
@@ -445,11 +456,11 @@ function update(dt){
   const k=sc*S.zoom;
   const tx=S.x-W*(fly?0.32:0.36)/k,ty=fly?Math.min(lavaY-H*0.74/k,S.y-H*0.18/k):S.y-H*0.5/k;
   if(!S.camInit){S.camX=tx;S.camY=ty;S.camInit=true}
-  S.camX+=(tx-S.camX)*Math.min(1,dt*5);S.camY+=(ty-S.camY)*Math.min(1,dt*(fly?2.2:5));
+  if(S.phase!=='gone')S.camX+=(tx-S.camX)*Math.min(1,dt*5);if(S.phase!=='gone')S.camY+=(ty-S.camY)*Math.min(1,dt*(fly?2.2:5));
   AU.tick(S);
   // hud
   {const A=ageParts(S.age);$('age').innerHTML=`${A.y}<small>歳</small>${S.phase==='fly'||S.phase==='dead'?` ${A.d}<small>日</small> <small class="sec">${A.h}時間${A.m}分${A.s}秒</small>`:''}${stGauge()}<span class="chips"><i>身軽さ ${S.light>0?'+':''}${S.light}</i><i>未練 ${S.regret}</i><i>寿命 ${S.yrs>0?'+':''}${S.yrs}年</i></span>${Object.keys(S.ill).length?`<span class="ill">${ILLS.filter(o=>S.ill[o.k]).map(o=>o.s).join('・')}</span>`:''}`;}
-  $('meter').textContent=S.phase==='slide'?`坂の終わりまで ${Math.max(0,Math.round((L1-S.x)/PX))} m`:S.phase==='kick'?'登り':`飛距離 ${Math.max(0,S.dist).toFixed(1)} m`;
+  $('meter').textContent=S.phase==='gone'?'':S.phase==='slide'?`坂の終わりまで ${Math.max(0,Math.round((L1-S.x)/PX))} m`:S.phase==='kick'?'登り':`飛距離 ${Math.max(0,S.dist).toFixed(1)} m`;
 }
 
 function ridge(f,amp,base,col,seed){
@@ -584,23 +595,25 @@ function draw(){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   gr=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.max(W,H)*0.75);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,0.45)');
   ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+  if(S.phase==='gone'){ctx.fillStyle=`rgba(0,0,0,${Math.min(0.94,Math.max(0,S.gT-0.4)*0.6)})`;ctx.fillRect(0,0,W,H)}
   if(S.phase==='dead'){ctx.fillStyle=`rgba(255,70,20,${Math.max(0,0.5-S.dtimer*0.3)})`;ctx.fillRect(0,0,W,H)}
 }
 
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const br=t=>t.replace(/([。、])(?=.)/g,'$1<br>');
 function showResult(){
-  const d=Math.max(0,+S.dist.toFixed(1)),A=ageParts(S.age),age=+S.age.toFixed(6),air=Math.floor(S.age-S.lipAge),dec=S.decided||0,tot=S.forks.length,ef=Math.round(S.effort);
+  const d=Math.max(0,+S.dist.toFixed(1)),A=ageParts(S.age),age=+S.age.toFixed(6),air=Math.floor(S.age-S.lipAge),dec=S.decided||0,tot=S.phase==='gone'?S.fork:S.forks.length,ef=Math.round(S.effort);
   lives.push({d,age});try{localStorage.setItem('kudari-lives',JSON.stringify(lives.slice(-30)))}catch(e){}
   const rank=[...lives].sort((a,b)=>b.age-a.age).findIndex(l=>l===lives[lives.length-1])+1;
   let line=dec===tot&&ef>=75?'決めたことは全部やった。努力もした。それでも、ちゃんとマグマに落ちた。'
     :dec<=1?'ほとんど何も決めないまま、ここまで来た。マグマはそれを気にしなかった。'
     :ef<30?'最後の登りで、力を抜いた。それでも浮いた。少しだけ。'
     :'できることはやった。行き先は、みんなと同じだった。';
-  $('rescard').innerHTML=`<div class="rtop"><h2>享年 ${A.y}歳</h2><p class="agesub">${A.d}日 ${A.h}時間 ${A.m}分 ${A.s}秒</p><p class="small">${(`寿命 ${S.yrs>0?'+':''}${S.yrs}年　空中で +${air}年`+(Object.keys(S.ill).length?'　'+ILLS.filter(o=>S.ill[o.k]).map(o=>o.t).join('・'):''))}</p>
-    <div class="stats"><div><b>${d.toFixed(1)} m</b>飛距離</div><div><b>${dec} / ${tot}</b>決めたこと</div><div><b>${ef}</b>努力</div><div><b>${S.light>0?'+':''}${S.light}</b>身軽さ</div><div><b>${S.regret}</b>未練</div></div></div><div class="rmid">
+  const gone=S.phase==='gone';if(gone)line='頭痛薬で済ませた。坂の途中で、横の崖に落ちた。マグマにすら、たどり着けなかった。';
+  $('rescard').innerHTML=`<div class="rtop"><h2>享年 ${A.y}歳</h2><p class="agesub">${A.d}日 ${A.h}時間 ${A.m}分 ${A.s}秒</p><p class="small">${(`寿命 ${S.yrs>0?'+':''}${S.yrs}年　${gone?'飛ばなかった':`空中で +${air}年`}`+(Object.keys(S.ill).length?'　'+ILLS.filter(o=>S.ill[o.k]).map(o=>o.t).join('・'):''))}</p>
+    <div class="stats"><div><b>${gone?'―':d.toFixed(1)+' m'}</b>飛距離</div><div><b>${dec} / ${tot}</b>決めたこと</div><div><b>${gone?'―':ef}</b>努力</div><div><b>${S.light>0?'+':''}${S.light}</b>身軽さ</div><div><b>${S.regret}</b>未練</div></div></div><div class="rmid">
     <ul>${S.picks.filter((t,i)=>S.pflag[i]).map(t=>`<li>${br(esc(t))}</li>`).join('')}${tot-dec>0?`<li>決めないまま通り過ぎた分かれ道が、<br>${tot-dec}つ。</li>`:''}</ul>
-    <p>${br(line)}</p><p class="small">${br((S.regret>=3?'未練が重くて、空中でうまく踏んばれなかった。':S.regret<=-3?'心残りが少なかったぶん、長く浮いていられた。':'')+(S.stLip<=2?'体力が残っていなくて、最後の登りで力が入らなかった。':S.stLip>=8?'体力を残していたぶん、最後の登りで踏んばれた。':'')+(S.light>=4?'身軽だったぶん、遠くまで飛んだ。':S.light<=-3?'荷物が多くて、あまり飛べなかった。':''))}</p></div><div class="rbot"><p class="last">ほんの数秒、<br>たしかに浮いていた。</p>
+    <p>${br(line)}</p><p class="small">${br(gone?'':(S.regret>=3?'未練が重くて、空中でうまく踏んばれなかった。':S.regret<=-3?'心残りが少なかったぶん、長く浮いていられた。':'')+(S.stLip<=2?'体力が残っていなくて、最後の登りで力が入らなかった。':S.stLip>=8?'体力を残していたぶん、最後の登りで踏んばれた。':'')+(S.light>=4?'身軽だったぶん、遠くまで飛んだ。':S.light<=-3?'荷物が多くて、あまり飛べなかった。':''))}</p></div><div class="rbot"><p class="last">${gone?'浮くことも、なかった。':'ほんの数秒、<br>たしかに浮いていた。'}</p>
     <p class="small">${br(lives.length>1?`これまでの ${lives.length} 回の人生のうち、${rank} 番目に長生きした。どれも同じマグマに落ちた。`:'この人生をやり直すことはできない。')}</p>
     <button class="go" id="again">別の人生を始める</button></div>`;
   $('memo').innerHTML='';$('res').hidden=false;$('again').onclick=()=>{$('res').hidden=true;reset();AU.mode('slide')};$('rescard').scrollTop=0;$('again').focus({preventScroll:true});
