@@ -87,6 +87,8 @@ button kbd{display:block;font:400 12px/1 "Zen Kaku Gothic New";color:var(--dim);
 #cfg .tro div{border:1px solid #ffffff1c;border-radius:10px;padding:8px 10px;background:#ffffff08;opacity:.45}
 #cfg .tro div.got{opacity:1;border-color:#f2c14e88;background:linear-gradient(135deg,#f2c14e22,#ffffff06)}
 #cfg .tro b{display:block;font:700 14px/1.3 "Shippori Mincho",serif;color:#fff}#cfg .tro div.got b::before{content:"★ ";color:#f2c14e}
+#cfg .tro h3{grid-column:1/-1;margin:8px 0 0;font:700 13px/1 "Zen Kaku Gothic New",sans-serif;color:#f2c14e;letter-spacing:.15em}#cfg .tro h3:first-child{margin-top:0}
+#cfg .tpn{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 10px;color:#c9d1de;font-size:13px}#cfg .tpn button{min-height:34px;padding:4px 14px;font-size:13px}
 #cfg .tro span{display:block;font-size:11.5px;color:#aab3c2;margin-top:2px}
 #cfg .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#cfg .row button{font-size:13px;min-height:38px;padding:6px 14px}
 #res .newt{color:#f7d774!important;font-weight:700}
@@ -115,7 +117,7 @@ button kbd{display:block;font:400 12px/1 "Zen Kaku Gothic New";color:var(--dim);
     <p class="small">止まれない。やり直せない。下はマグマ。</p>
     <button class="go" id="start">滑りだす</button>
   </div></div>
-  <div class="ov" id="cfg" hidden><div class="card"><h2>🏆 トロフィー</h2><p class="sum" id="cfgsum"></p><div class="tro" id="tro"></div>
+  <div class="ov" id="cfg" hidden><div class="card"><h2>🏆 トロフィー</h2><p class="sum" id="cfgsum"></p><div class="tpn"><button type="button" id="tpp" aria-label="前のページ">◀</button><span id="tpg"></span><button type="button" id="tpnx" aria-label="次のページ">▶</button></div><div class="tro" id="tro"></div>
     <div class="row"><button type="button" id="wipe">記録を消す</button><button type="button" class="go" id="cfgx">閉じる</button></div></div></div>
   <div class="ov" id="res" hidden><div class="card" id="rescard"></div></div>
 </div>
@@ -618,7 +620,7 @@ R3=(()=>{
     const t=S.t,p=Math.min(1,Math.max(0,S.x/XL)),fly=S.phase==='fly',dead=S.phase==='dead',gone=S.phase==='gone',heaven=S.phase==='heaven';
     const sp0=splitAt(S.x),lt=sp0?latAt(S.x):(S.laneUntil&&S.x<S.laneUntil)?S.laneT*6.5:0;laneX+=(lt-laneX)*Math.min(1,dt*(sp0?8:2.2));
     const rd=fly||dead||gone||heaven?null:roadAt(S.x);S.roadMul=rd?THEMES[rd.th].mul:1;
-    if(rd&&S.roadShown!==rd.i){S.roadShown=rd.i;hint(THEMES[rd.th].name+'に入った',1300)}
+    if(rd&&S.roadShown!==rd.i){S.roadShown=rd.i;S.roads.push(rd.th);hint(THEMES[rd.th].name+'に入った',1300)}
     const deep=rd&&rd.th==='deep',foggy=rd&&rd.th==='fog';
     if(fly||dead||heaven){
       eye.set(laneX,dead?-lavaY*M+0.6:-S.y*M+1.65,-S.x*M);
@@ -670,7 +672,7 @@ R3=(()=>{
 resize();
 
 function reset(){
-  Object.assign(S,{phase:'slide',labs:[],cause:'',money:2000,broke:false,hT:0,hosp:false,won:false,st0:false,reborn:0,beiju:false,goalD:0,doom:0,bp:0,gT:0,g0:null,gvy:0,gside:1,x:40,y:ground(40),v:170,vx:0,vy:0,ang:0,age:49,picks:[],pflag:[],sides:[],roadShown:-1,roadMul:1,fork:0,forks:deal(),yrs:0,ill:{},illQ:shuffle(ILLS).slice(0,2).map((o,i,arr)=>({...o,x:0})),lotto:false,shown:false,st:8,light:0,regret:0,decided:0,capHint:false,choosing:false,ctime:0,
+  Object.assign(S,{phase:'slide',spent:0,nisaW:false,nisaL:false,tatatta:false,held:false,flyEmpty:false,roads:[],labs:[],cause:'',money:2000,broke:false,hT:0,hosp:false,won:false,st0:false,reborn:0,beiju:false,goalD:0,doom:0,bp:0,gT:0,g0:null,gvy:0,gside:1,x:40,y:ground(40),v:170,vx:0,vy:0,ang:0,age:49,picks:[],pflag:[],sides:[],roadShown:-1,roadMul:1,fork:0,forks:deal(),yrs:0,ill:{},illQ:shuffle(ILLS).slice(0,2).map((o,i,arr)=>({...o,x:0})),lotto:false,shown:false,st:8,light:0,regret:0,decided:0,capHint:false,choosing:false,ctime:0,
     effort:0,crouch:0,stamina:1,hold:false,t:0,ft:0,memoT:0,memoI:0,dtimer:0,parts:[],shake:0,zoom:1,camX:0,camY:0,camInit:false,dist:0});
   {const xs=shuffle(ILLX).slice(0,2).sort((a,b)=>a-b);S.illQ.forEach((o,i)=>o.x=xs[i])}
   stage.classList.remove('blur');AU.deaf(false);
@@ -696,6 +698,7 @@ function pick(k){
   const lab=k===0?f.a:k===1?f.b:'',dy=k==null?-1:(YRS[lab]||0);
   const sc=k==null?0:stCost(lab),st0=S.st;S.st=Math.max(0,Math.min(10,S.st+(k==null?0:sc?-sc:1)));if(S.st===0)S.st0=true;
   let dm=k==null?0:(MONEY[lab]||0),nisa=false;if(lab==='貯金を使い切る')dm=-S.money;if(lab==='新NISAで投資をはじめる'){nisa=true;dm=Math.random()<0.55?400:-300}
+  if(nisa){if(dm>0)S.nisaW=true;else S.nisaL=true}if(dm<0)S.spent+=-dm;
   S.money+=dm;const bk=S.money<0;if(bk){S.broke=true;S.money=0}else S.money-=Math.min(150,S.money);
   S.light+=dl;S.regret+=dr;S.yrs+=dy;
   if(lab==='宝くじを買い続ける'&&Math.random()<0.4)S.forks.push({...LOTTO});
@@ -731,7 +734,7 @@ function update(dt){
   S.t+=dt;let ts=1;
   if(S.phase==='slide'){
     if(S.choosing){ts=0.18;S.ctime-=dt;$('tfill').style.width=Math.max(0,S.ctime/S.CT*100)+'%';if(S.ctime<=0||S.x>S.forks[S.fork].x+90)pick(null)}
-    for(const q of S.illQ)if(!q.done&&S.x>q.x&&!S.choosing){q.done=1;const r=rollIll();if(r){const o=r[0];S.ill[o.k]=1;S.yrs-=1;hint(`${o.t}\n${o.d}${r[2]?`\n「${r[2]}」がたたったのかも`:''}`,2200);AU.sfx('ouch');if(o.k==='eye')stage.classList.add('blur');if(o.k==='mimi')AU.deaf(true)}}
+    for(const q of S.illQ)if(!q.done&&S.x>q.x&&!S.choosing){q.done=1;const r=rollIll();if(r){const o=r[0];S.ill[o.k]=1;if(r[2])S.tatatta=true;S.yrs-=1;hint(`${o.t}\n${o.d}${r[2]?`\n「${r[2]}」がたたったのかも`:''}`,2200);AU.sfx('ouch');if(o.k==='eye')stage.classList.add('blur');if(o.k==='mimi')AU.deaf(true)}}
     const a=Math.atan(slope(S.x));
     S.v+=(250*(1+0.06*S.light)*(S.ill.hiza?0.82:1)*(S.roadMul||1)*Math.sin(a)-0.2*S.v)*dt*ts;
     S.x+=S.v*Math.cos(a)*dt*ts;S.y=ground(S.x);S.ang=a;
@@ -754,7 +757,7 @@ function update(dt){
   }else if(S.phase==='fly'){
     ts=0.6;
     const g=S.hold&&S.st>0?105:235;
-    if(S.hold&&S.st>0){S.st=Math.max(0,S.st-dt/S.stPt);if(S.st===0){S.st0=true;hint('体力が尽きた',1200);$('glabel').textContent='体力が尽きた'}}
+    if(S.hold&&S.st>0){S.held=true;S.st=Math.max(0,S.st-dt/S.stPt);if(S.st===0){S.st0=true;S.flyEmpty=true;hint('体力が尽きた',1200);$('glabel').textContent='体力が尽きた'}}
     $('gfill').style.width=S.st*10+'%';$('gfill').style.setProperty('--c',S.st>=6?'#7fd49b':S.st>=3?'#f2c14e':'#ff5a3c');
     S.vy+=g*dt*ts;S.x+=S.vx*dt*ts;S.y+=S.vy*dt*ts;S.ang=Math.atan2(S.vy,S.vx)*0.55;S.ft+=dt;
     S.dist=(S.x-XL)/PX;S.age=S.lipAge+Math.max(0,S.dist)/AIR;
@@ -808,7 +811,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 const br=t=>t.replace(/([。、])(?=.)/g,'$1<br>');
 function showResult(){
   const d=Math.max(0,+S.dist.toFixed(1)),A=ageParts(S.age),age=+S.age.toFixed(6),air=Math.floor(S.age-S.lipAge),dec=S.decided||0,tot=S.phase==='gone'?S.fork:S.forks.length,ef=Math.round(S.effort);
-  const gone0=S.phase==='gone',hv0=S.phase==='heaven';lives.push(hv0?{d,age,h:1}:{d,age});const newT=award({age:S.age,gone:gone0,heaven:hv0,d:gone0?0:d,ef,dec,tot});try{localStorage.setItem('kudari-lives',JSON.stringify(lives.slice(-30)))}catch(e){}
+  const gone0=S.phase==='gone',hv0=S.phase==='heaven';lives.push(hv0?{d,age,h:1}:{d,age});const newT=award({age:S.age,gone:gone0,heaven:hv0,flew:!gone0,d:gone0?0:d,ef,dec,tot});try{localStorage.setItem('kudari-lives',JSON.stringify(lives.slice(-30)))}catch(e){}
   const rank=[...lives].sort((a,b)=>b.age-a.age).findIndex(l=>l===lives[lives.length-1])+1;
   let line=dec===tot&&ef>=75?'決めたことは全部やった。努力もした。それでも、ちゃんとマグマに落ちた。'
     :dec<=1?'ほとんど何も決めないまま、ここまで来た。マグマはそれを気にしなかった。'
@@ -830,40 +833,82 @@ reset();S.phase='title';
 // ---- トロフィー・転生 ----
 let PAUSE=false;
 const TRO=[
- ['first','はじめての下り坂','一度、人生を終える',c=>true],
- ['beiju','米寿の大往生','享年88歳以上',c=>c.age>=88],
- ['hakuju','白寿','享年99歳以上',c=>c.age>=99],
- ['heaven','天国エンド','100歳を越えて、転生する',c=>c.heaven],
- ['young','早すぎた','70歳未満でマグマへ',c=>!c.gone&&!c.heaven&&c.age<70],
- ['gone','突然死','頭痛薬で済ませる',c=>c.gone&&S.cause!=='broke'],
- ['hosp','間に合った','頭痛で病院に行く',c=>S.hosp],
- ['lotto','三億円','宝くじが当たる',c=>S.won],
- ['all','やり切った','分かれ道を全部決めて飛ぶ',c=>!c.gone&&c.dec===c.tot],
- ['none','流されるまま','ひとつも決めない',c=>c.dec===0],
- ['empty','燃え尽きた','体力を0まで使い切る',c=>S.st0],
- ['full','満タンで飛ぶ','体力10で踏み切る',c=>!c.gone&&S.stLip>=10],
- ['effort','努力の人','努力85以上',c=>!c.gone&&c.ef>=85],
- ['lazy','脱力','努力20未満で飛ぶ',c=>!c.gone&&c.ef<20],
- ['far','300m','飛距離300m以上',c=>c.d>=300],
- ['light','身軽','身軽さ+5以上',c=>S.light>=5],
- ['clean','未練なし','未練-4以下',c=>S.regret<=-4],
- ['heavy','未練まみれ','未練+5以上',c=>S.regret>=5],
- ['zero','使い切った','資産100万円未満で人生を終える',c=>!S.broke&&S.money<100],
- ['rich','億を遺す','資産1億円以上を遺す',c=>S.money>=10000],
- ['broke','のたれ死に','お金が尽きる',c=>S.broke],
- ['healthy','無病息災','持病なしで人生を終える',c=>!Object.keys(S.ill).length],
- ['ten','十人十色','10回の人生を終える',c=>lives.length>=10],
+ // 終わり方
+ ['first','はじめての下り坂','一度、人生を終える',c=>true,'終わり方'],
+ ['kiju','喜寿','享年77歳',c=>Math.floor(c.age)===77,'終わり方'],
+ ['sanju','傘寿','享年80歳以上',c=>c.age>=80,'終わり方'],
+ ['beiju','米寿の大往生','享年88歳以上',c=>c.age>=88,'終わり方'],
+ ['just88','すべりこみ米寿','88歳になって30日以内にマグマへ',c=>c.age>=88&&c.age<88+30/365,'終わり方'],
+ ['hakuju','白寿','享年99歳以上',c=>c.age>=99,'終わり方'],
+ ['heaven','天国エンド','100歳を越えて、転生する',c=>c.heaven,'終わり方'],
+ ['young','早すぎた','70歳未満でマグマへ',c=>c.flew&&!c.heaven&&c.age<70,'終わり方'],
+ ['gone','突然死','頭痛薬で済ませる',c=>c.gone&&S.cause!=='broke','終わり方'],
+ ['broke','のたれ死に','お金が尽きる',c=>S.broke,'終わり方'],
+ // 飛び方
+ ['short','ちょっとだけ浮いた','飛距離100m未満',c=>c.flew&&c.d<100,'飛び方'],
+ ['k250','K点越え','飛距離250m以上',c=>c.d>=250,'飛び方'],
+ ['far','300m','飛距離300m以上',c=>c.d>=300,'飛び方'],
+ ['far400','400m','飛距離400m以上',c=>c.d>=400,'飛び方'],
+ ['effort','努力の人','努力85以上で飛ぶ',c=>c.flew&&c.ef>=85,'飛び方'],
+ ['lazy','脱力','努力20未満で飛ぶ',c=>c.flew&&c.ef<20,'飛び方'],
+ ['full','満タンで飛ぶ','体力10で踏み切る',c=>c.flew&&S.stLip>=10,'飛び方'],
+ ['gasketsu','ガス欠','体力0で踏み切る',c=>c.flew&&S.stLip<=0,'飛び方'],
+ ['holdall','ふんばり切った','空中で体力を使い切る',c=>S.flyEmpty,'飛び方'],
+ ['nohold','身を任せる','一度もふんばらずにマグマへ',c=>c.flew&&!c.heaven&&!S.held,'飛び方'],
+ // 生き方
+ ['all','やり切った','分かれ道を全部決めて飛ぶ',c=>c.flew&&c.dec===c.tot,'生き方'],
+ ['none','流されるまま','ひとつも決めない',c=>c.dec===0,'生き方'],
+ ['light','身軽','身軽さ+5以上',c=>S.light>=5,'生き方'],
+ ['heavyl','荷物だらけ','身軽さ-5以下',c=>S.light<=-5,'生き方'],
+ ['clean','未練なし','未練-4以下',c=>S.regret<=-4,'生き方'],
+ ['heavy','未練まみれ','未練+5以上',c=>S.regret>=5,'生き方'],
+ ['empty','燃え尽きた','体力を0まで使い切る',c=>S.st0,'生き方'],
+ ['leica','ライカ','ライカを買う',c=>S.labs.includes('ライカを買う'),'生き方'],
+ ['ai','いまどきの学び','英会話と生成AIを両方やる',c=>S.labs.includes('英会話をやる')&&S.labs.includes('生成AIを勉強する'),'生き方'],
+ // お金
+ ['zero','使い切った','資産100万円未満で人生を終える',c=>!S.broke&&S.money<100,'お金'],
+ ['allin','宵越しの銭','貯金を使い切る',c=>S.labs.includes('貯金を使い切る'),'お金'],
+ ['keep','堅実','資産2000万円以上を遺す',c=>S.money>=2000,'お金'],
+ ['rich','億を遺す','資産1億円以上を遺す',c=>S.money>=10000,'お金'],
+ ['spend','大散財','一度の人生で1000万円以上使う',c=>S.spent>=1000,'お金'],
+ ['nisaw','NISAで勝つ','新NISAで増やす',c=>S.nisaW,'お金'],
+ ['nisal','NISAで負ける','新NISAで減らす',c=>S.nisaL,'お金'],
+ ['lotto','三億円','宝くじが当たる',c=>S.won,'お金'],
+ ['gouyu','豪遊','当たった宝くじで豪遊する',c=>S.labs.includes('豪遊する'),'お金'],
+ ['donate','匿名の善意','当たった宝くじを全部寄付する',c=>S.labs.includes('こっそり全部寄付する'),'お金'],
+ // からだ
+ ['healthy','無病息災','持病なしで人生を終える',c=>!Object.keys(S.ill).length,'からだ'],
+ ['twoill','満身創痍','持病を2つ抱える',c=>Object.keys(S.ill).length>=2,'からだ'],
+ ['tatatta','身から出た錆','選んだことが原因で持病になる',c=>S.tatatta,'からだ'],
+ ['blurfly','ぼやけた景色','視力が落ちたまま飛ぶ',c=>c.flew&&S.ill.eye,'からだ'],
+ ['quit','禁煙','タバコをやめる',c=>S.labs.includes('タバコをやめる'),'からだ'],
+ ['bp','毎朝の習慣','毎朝、血圧を測る',c=>S.labs.includes('毎朝血圧を測る'),'からだ'],
+ ['hosp','間に合った','頭痛で病院に行く',c=>S.hosp,'からだ'],
+ ['bpsave','虫の知らせ','血圧を測っていて、頭痛で病院に行く',c=>S.hosp&&S.labs.includes('毎朝血圧を測る'),'からだ'],
+ // 3D版
+ ['sakura','桜の道','3D版で、桜の道を通る',c=>S.roads.includes('bloom'),'3D版'],
+ ['iceroad','凍った道','3D版で、凍った道を通る',c=>S.roads.includes('ice'),'3D版'],
+ ['fogroad','霧の道','3D版で、霧の道を通る',c=>S.roads.includes('fog'),'3D版'],
+ ['roads4','寄り道人生','3D版で、ひとつの人生で4種類以上の道を通る',c=>new Set(S.roads).size>=4,'3D版'],
+ // 記録
+ ['ten','十人十色','10回の人生を終える',c=>lives.length>=10,'記録'],
+ ['thirty','三十人三十色','30回の人生を終える',c=>lives.length>=30,'記録'],
+ ['ends','いろんな終わり方','マグマ・突然死・のたれ死に・天国エンドをすべて見る',c=>TROG.first&&TROG.gone&&TROG.broke&&TROG.heaven,'記録'],
+ ['half','コレクター','トロフィーを半分集める',c=>TRO.filter(t=>TROG[t[0]]).length>=TRO.length/2,'記録'],
 ];
+let TPG=0;const TPAGES=[['終わり方','飛び方','生き方'],['お金','からだ','3D版','記録']];
+function drawTro(){$('tro').innerHTML=TPAGES[TPG].map(cat=>`<h3>${cat}</h3>`+TRO.filter(t=>t[4]===cat).map(([id,nm,ds])=>`<div class="${TROG[id]?'got':''}"><b>${nm}</b><span>${ds}</span></div>`).join('')).join('');
+  $('tpg').textContent=`${TPG+1} / ${TPAGES.length}`;$('tro').scrollTop=0}
 let TROG={};try{TROG=JSON.parse(localStorage.getItem('kudari-trophy')||'{}')}catch(e){TROG={}}
 function getKarma(){try{return JSON.parse(localStorage.getItem('kudari-karma')||'null')}catch(e){return null}}
 function award(c){const nw=[];for(const [id,nm,,f] of TRO)if(!TROG[id]&&f(c)){TROG[id]=Date.now();nw.push(nm)}
   try{localStorage.setItem('kudari-trophy',JSON.stringify(TROG))}catch(e){}return nw}
 function openCfg(){PAUSE=true;const got=TRO.filter(t=>TROG[t[0]]).length,k=getKarma();
   $('cfgsum').textContent=`トロフィー ${got} / ${TRO.length}　天国エンド ${lives.filter(l=>l.h).length} 回　大往生 ${lives.filter(l=>l.age>=GOAL).length} 回`;
-  $('tro').innerHTML=TRO.map(([id,nm,ds])=>`<div class="${TROG[id]?'got':''}"><b>${nm}</b><span>${ds}</span></div>`).join('');
+  drawTro();
   $('cfg').hidden=false;$('cfgx').focus({preventScroll:true})}
 function closeCfg(){$('cfg').hidden=true;PAUSE=false}
-$('cfgb').onclick=openCfg;$('cfgx').onclick=closeCfg;
+$('cfgb').onclick=openCfg;$('tpp').onclick=()=>{TPG=(TPG+TPAGES.length-1)%TPAGES.length;drawTro()};$('tpnx').onclick=()=>{TPG=(TPG+1)%TPAGES.length;drawTro()};$('cfgx').onclick=closeCfg;
 $('wipe').onclick=()=>{const w=$('wipe');if(!w.dataset.armed){w.dataset.armed='1';w.textContent='本当に消す（もう一度押す）';setTimeout(()=>{w.dataset.armed='';w.textContent='記録を消す'},4000);return}
   w.dataset.armed='';w.textContent='消しました';
   for(const k of ['kudari-lives','kudari-trophy','kudari-karma'])try{localStorage.removeItem(k)}catch(e){}
