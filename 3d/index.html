@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人生下り坂ゲーム 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+/* VOICE: 静かで少し可笑しい。説教しない、淡々と落ちていく
+   IDEA: 夜のジャンプ台。人生の後半をそのまま一本のスロープにする
+   PICTURE: 雪の斜面、赤いマフラーの老人、その先でぐつぐつ煮えるマグマの海
+   COLOUR and TYPE: 夜の藍、雪の白、マグマの橙。題字は明朝、UIは角ゴシック
+   LAYOUT: 小さな題、その下に画面いっぱいのゲーム、操作説明は一行 */
+:root{color-scheme:dark;--bg:#0b0e19;--ink:#e9eef1;--dim:#9aa3b5;--magma:#ff5a1f;--ember:#ffb347;--night:#121729}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+header{max-width:1140px;margin:0 auto;padding:22px max(4vw,14px) 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+h1{font:800 34px/1.05 "Shippori Mincho",serif;margin:0;letter-spacing:.04em}
+header p{margin:0;color:var(--dim);font-size:15px}
+h1{order:1}#snd{order:2;margin-left:auto;}header p{order:3;flex-basis:100%}#snd{min-height:40px;padding:6px 14px;font-size:14px;font-weight:400}
+#intro h2{font-size:clamp(32px,6vw,58px)}
+#age .ill{display:block;font:700 12px/1 "Zen Kaku Gothic New",sans-serif;color:#ffb38a;margin-top:6px}
+#stage.blur #cv{filter:blur(1.8px)}
+.wrap{max-width:1140px;margin:0 auto;padding:0 max(4vw,14px) 28px}
+#stage{position:relative;width:100%;aspect-ratio:16/9;min-height:440px;max-height:78vh;border-radius:14px;overflow:hidden;background:var(--night);box-shadow:0 0 0 1px #ffffff14,0 30px 80px -30px #ff5a1f55;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#flash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 60%,#ffd27a,#ff5a1f 45%,#7a1206)}
+#nogl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--night)}
+#nogl[hidden]{display:none}
+.v3{font-size:.6em;color:var(--magma);vertical-align:.25em}
+.alt{color:var(--ember);margin-left:10px;white-space:nowrap}
+.keys{margin:12px 2px 0;color:var(--dim);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 22px}
+.keys b{color:var(--ink);font-weight:700}
+#hud{position:absolute;left:16px;top:12px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:12px}
+#age{font:800 30px/1 "Shippori Mincho",serif;text-shadow:0 2px 10px #000a}
+#age .chips{display:block;font:400 13px/1 "Zen Kaku Gothic New",sans-serif;color:#c9d1de;margin-top:8px}
+#age small{font-size:15px;margin-left:2px}
+#meter{font-size:14px;color:#cfd6e2;text-align:right;text-shadow:0 1px 6px #000}
+#gauge{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(320px,70%);display:none;pointer-events:none}
+#gauge span{display:block;font-size:13px;margin-bottom:5px;text-align:center;color:#ffe3cf}
+#gauge i{position:relative;display:block;height:12px;border-radius:6px;background:#ffffff1f;overflow:hidden}
+#gauge i b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ember),var(--magma));border-radius:6px}
+#hint{white-space:pre-line;position:absolute;left:0;right:0;top:26%;text-align:center;font:800 clamp(22px,3.4vw,36px)/1.25 "Shippori Mincho",serif;text-shadow:0 3px 18px #000;pointer-events:none;opacity:0;transition:opacity .35s;padding:0 16px;text-wrap:balance}
+#hint.on{opacity:1}
+#memo{position:absolute;right:18px;top:58px;width:min(360px,62%);pointer-events:none;text-align:right}
+#memo p{margin:0 0 6px;font:500 clamp(14px,1.6vw,17px)/1.45 "Shippori Mincho",serif;color:#fff3e6;text-shadow:0 2px 10px #000;animation:in .9s ease-out both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+#choice{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(620px,94%);background:#0b0e19e6;border:1px solid #ffffff22;border-radius:14px;padding:14px 14px 12px;display:none;backdrop-filter:blur(4px)}
+#choice .q{font:500 16px/1.4 "Shippori Mincho",serif;text-align:center;margin:0 0 10px;color:#dfe5ee}
+#choice .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+button{font:700 16px/1.3 "Zen Kaku Gothic New",sans-serif;color:var(--ink);background:#1d2338;border:1px solid #ffffff2a;border-radius:10px;min-height:52px;padding:10px 12px;cursor:pointer}
+button:hover{background:#28304a}
+button:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+button kbd{display:block;font:400 12px/1 "Zen Kaku Gothic New";color:var(--dim);margin-top:4px}
+#timer{height:4px;border-radius:2px;background:#ffffff1a;margin-top:10px;overflow:hidden}
+#timer b{display:block;height:100%;background:var(--ember);width:100%}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:clamp(10px,2.5vw,20px);background:radial-gradient(ellipse at 50% 100%,#ff5a1f44,transparent 60%),#0b0e19d9;text-align:center}
+.ov[hidden]{display:none}
+.card{width:100%;max-width:560px;max-height:100%;overflow-y:auto;overflow-x:hidden;overflow-wrap:anywhere}
+.ov h2{font:800 clamp(40px,7vw,64px)/1.05 "Shippori Mincho",serif;margin:0 0 14px}
+.ov p{margin:0 0 10px;color:#d3d9e4}
+.ov .go{white-space:nowrap;background:var(--magma);border-color:var(--magma);color:#1a0a04;padding:12px 30px;margin-top:10px;font-size:17px}
+.ov .go:hover{background:#ff7a45}
+.small{font-size:13px;color:var(--dim)!important}
+#res h2{font-size:clamp(28px,5vw,48px);margin-bottom:8px}#res p{font-size:clamp(13px,1.6vw,15px);margin-bottom:6px}
+#res ul{list-style:none;padding:0;margin:4px auto 10px;width:fit-content;max-width:100%;font:500 clamp(13px,1.6vw,15px)/1.45 "Shippori Mincho",serif;color:#f2e6da;text-align:left}#rescard{display:flex;flex-direction:column;overflow:hidden}.rtop,.rbot{flex:none}.rmid{flex:1 1 auto;min-height:0;overflow-y:auto;padding:2px 4px;-webkit-mask:linear-gradient(#000 85%,transparent);mask:linear-gradient(#000 85%,transparent)}
+#res .agesub{font:800 clamp(17px,2.6vw,24px)/1.2 "Shippori Mincho",serif;color:var(--ember)!important;margin:0 0 6px;white-space:nowrap}#age .sec{display:block;font-size:14px;margin:4px 0 0}
+#res li{padding-left:1em;text-indent:-1em}
+#res li::before{content:"・";color:var(--ember)}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0 0 8px}
+.stats div{font-size:12px;color:var(--dim)}
+.stats b{display:block;font:800 clamp(17px,3vw,26px)/1.15 "Shippori Mincho",serif;color:var(--ink);white-space:nowrap}
+.last{font:800 18px/1.5 "Shippori Mincho",serif;color:var(--ember)!important}
+@media(max-width:600px){#res h2{font-size:26px;margin-bottom:4px}#res ul{font-size:13px;line-height:1.3;margin-bottom:6px}#res li{margin-bottom:3px}#res p{font-size:12.5px;line-height:1.4;margin-bottom:5px}.stats b{font-size:16px}.stats div{font-size:11px}#res .go{min-height:44px;padding:8px 24px;margin-top:4px}#stage{aspect-ratio:2/3;max-height:84vh}h1{font-size:24px}#snd{padding:6px 10px}#age{font-size:24px}#memo{top:118px;width:70%}button{font-size:15px}}
+@media(prefers-reduced-motion:reduce){#memo p{animation:none}}
+</style>
+</head>
+<body>
+<header><h1>人生下り坂ゲーム <span class="v3">3D</span></h1><p>人生の後半を滑りおりて、最後に一回だけ飛ぶ。下はマグマ。<a class="alt" href="../">2D版はこちら</a></p><button id="snd" type="button" aria-pressed="true">音：オン</button></header>
+<div class="wrap">
+<div id="stage">
+  <canvas id="cv"></canvas><div id="flash"></div><div id="nogl" hidden>この端末では3D表示が使えませんでした。<a href="../">2D版</a>で遊べます。</div>
+  <div id="hud"><div id="age"></div><div id="meter"></div></div>
+  <div id="memo"></div>
+  <div id="hint"></div>
+  <div id="gauge"><span id="glabel"></span><i><b id="gfill"></b></i></div>
+  <div id="choice"><p class="q" id="q">残りの人生で、どちらをやる？</p>
+    <div class="row"><button id="ca"></button><button id="cb"></button></div>
+    <div id="timer"><b id="tfill"></b></div></div>
+  <div class="ov" id="intro"><div class="card">
+    <h2>人生下り坂ゲーム 3D</h2>
+    <p>49歳から、下り坂。</p>
+    <p>分かれ道で、残りの人生でやることを選ぶ。<br>坂の終わりで連打して、飛ぶ。</p>
+    <p>選んだことで、寿命も延びたり縮んだりする。</p>
+    <p class="small">止まれない。やり直せない。下はマグマ。</p>
+    <button class="go" id="start">滑りだす</button>
+  </div></div>
+  <div class="ov" id="res" hidden><div class="card" id="rescard"></div></div>
+</div>
+<div class="keys"><span><b>← →</b> または タップ　やることを選ぶ（選んだほうの看板の脇を通る）</span><span><b>スペース</b> または 画面をタップ　登りで連打、空中で長押し（ふんばる）</span></div>
+</div>
+<script type="module">
+import * as THREE from './three.module.min.js';
+{
+const cv=document.getElementById('cv'),stage=document.getElementById('stage');
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const L1=7200,KL=440,XL=L1+KL,PX=10;
+const g0=x=>0.42*x+40*Math.sin(x/260);
+const yL1=g0(L1);
+const ground=x=>{if(x<=L1)return g0(x);const t=Math.min(1,(x-L1)/KL);return yL1+110*t-200*t*t};
+const slope=x=>(ground(x+1)-ground(x-1))/2;
+const yLip=ground(XL),lavaY=yLip+720;
+const hash=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+
+// [選択肢, やった後の一文, 身軽さ, 未練]
+const POOL=[
+ [['疎遠な兄に電話する','兄に電話した。声が少し老けていた。',0,-1],['そっとしておく','兄のことは、そっとしておいた。',0,1]],
+ [['貯金を使い切る','貯金を使い切った。けっこう楽しかった。',2,-1],['子どもに遺す','少しだけ、子どもに遺した。',-1,0]],
+ [['書きかけの小説を書き終える','小説を書き終えた。誰も読まなかった。',0,-1],['原稿を燃やす','原稿を燃やした。よく燃えた。',1,1]],
+ [['昔の自分を許す','昔の自分を許した。',1,-1],['あの人に謝る','あの人に謝った。もう覚えていなかった。',1,0]],
+ [['海を見に行く','海を見に行った。思ったより青かった。',1,0],['庭に柿の木を植える','柿の木を植えた。実は見られない。',-1,-1]],
+ [['部屋を片付ける','部屋を片付けた。何も残らなかった。',2,0],['散らかしたままにする','部屋は散らかしたままにした。',-1,0]],
+ [['好きだったと伝える','好きだったと伝えた。笑われた。',1,-1],['墓まで持っていく','あの言葉は、持っていくことにした。',-1,1]],
+ [['健康診断に行く','健康診断に行った。異常なし。',0,0],['好きなものを食べる','好きなものを好きなだけ食べた。',-1,-1]],
+ [['実家を売る','実家を売った。鍵を返すとき、手が止まった。',2,1],['実家に戻る','実家に戻った。柱の傷がまだあった。',-1,-1]],
+ [['SNSのアカウントを消す','アカウントを消した。誰も気づかなかった。',1,0],['最後に一言だけ投稿する','最後に一言だけ投稿した。いいねが3つ付いた。',0,-1]],
+ [['犬を飼う','犬を飼った。散歩の時間が人生の中心になった。',-1,-1],['一人で静かに暮らす','一人で静かに暮らした。静かすぎた。',1,1]],
+ [['自分史を書く','自分史を書いた。思ったより薄かった。',-1,-1],['写真をぜんぶ捨てる','写真をぜんぶ捨てた。顔を一枚だけ思い出せない。',2,1]],
+ [['ピアノを習いはじめる','ピアノを習いはじめた。エリーゼのためにで止まった。',0,-1],['昔のギターを売る','ギターを売った。三千円だった。',1,1]],
+ [['同窓会に行く','同窓会に行った。みんな同じ坂の途中だった。',0,-1],['年賀状をやめる','年賀状をやめた。一通だけ、まだ届く。',1,0]],
+ [['遺言書を書く','遺言書を書いた。字が震えていた。',1,-1],['なりゆきに任せる','なりゆきに任せた。',0,1]],
+ [['孫に会いに行く','孫に会いに行った。名前を一度まちがえた。',0,-1],['お年玉を多めに送る','お年玉を多めに送った。電話はなかった。',1,0]],
+ [['富士山に登る','富士山に登った。下りのほうがきつかった。',0,-1],['近所の坂をゆっくり歩く','近所の坂をゆっくり歩いた。毎日。',1,0]],
+ [['借りた本を返す','四十年前に借りた本を返した。',1,-1],['そのまま持っておく','借りた本は、そのまま持っておいた。',-1,1]],
+ [['父の墓参りに行く','父の墓参りに行った。草をむしった。',0,-1],['父のことは忘れる','父のことは、忘れることにした。',1,1]],
+ [['店をたたむ','店をたたんだ。看板だけ持って帰った。',2,1],['最後まで店を開ける','最後の日まで店を開けた。客は二人。',-1,-1]],
+ [['持ち物をぜんぶ寄付する','持ち物をぜんぶ寄付した。身軽になった。',2,-1],['宝くじを買い続ける','宝くじを買い続けた。毎週、同じ売り場で。',-1,0]],
+ [['若い人に仕事を教える','若い人に仕事を教えた。たぶん忘れられる。',0,-1],['自分のやり方を貫く','自分のやり方を貫いた。誰もついてこなかった。',-1,1]],
+ [['断捨離する','断捨離した。捨てたものの名前はもう言えない。',2,0],['コレクションを完成させる','コレクションを完成させた。置き場所に困った。',-2,-1]],
+ [['夫婦で旅行する','二人で旅行した。ほとんど喧嘩していた。',0,-1],['一人旅に出る','一人で旅に出た。駅弁がうまかった。',1,0]],
+ [['あの店のラーメンをもう一度食べる','あの店のラーメンを食べた。味が変わっていた。',0,-1],['思い出のままにしておく','あの味は、思い出のままにした。',0,1]],
+ [['ありがとうを言って回る','ありがとうを言って回った。照れくさかった。',1,-1],['言わなくても伝わると信じる','言わなくても伝わると信じた。',0,1]]
+,
+ [['離婚届を出す','離婚届を出した。窓口の人が優しかった。',2,1],['添い遂げる','最後まで添い遂げた。たぶん。',-1,-1]],
+ [['田舎に移住する','田舎に移住した。虫が多かった。',1,0],['都会に残る','都会に残った。終電を気にしなくなった。',0,1]],
+ [['運転免許を返納する','免許を返納した。バスの時刻表を覚えた。',1,0],['もう少し運転する','もう少しだけ運転した。海沿いの道を。',-1,-1]],
+ [['大学に入り直す','大学に入り直した。教授が年下だった。',-1,-1],['図書館に通う','毎日図書館に通った。席が決まっていた。',1,0]],
+ [['タバコをやめる','タバコをやめた。手持ちぶさたが続いた。',1,0],['最後の一本を吸う','最後の一本を、ゆっくり吸った。',0,-1]],
+ [['母に手紙を書く','母に手紙を書いた。返事は来なかった。',0,-1],['母の声を思い出す','母の声を思い出そうとした。半分だけ思い出せた。',0,1]],
+ [['老人ホームに入る','ホームに入った。カラオケが上手い人がいた。',2,0],['自宅で粘る','自宅で粘った。階段がきつかった。',-1,-1]],
+ [['腕時計を孫に譲る','腕時計を孫に譲った。もう時間は気にしない。',1,-1],['時計を最後までつける','時計は最後までつけていた。少し遅れていた。',-1,0]],
+ [['釣りを始める','釣りを始めた。ほとんど釣れなかった。',0,-1],['盆栽を始める','盆栽を始めた。枯らした。',-1,0]],
+ [['昔の恋人を探す','昔の恋人を探した。見つからなくてよかった。',0,0],['探さないでおく','探さないでおいた。',1,1]],
+ [['借金を返す','借金を返した。最後の振込は小さな額だった。',2,-1],['踏み倒す','借金は踏み倒した。相手も忘れていた。',1,1]],
+ [['料理を覚える','料理を覚えた。味噌汁だけはうまくなった。',0,-1],['毎日同じ定食を食べる','毎日同じ定食を食べた。店主が先に逝った。',1,0]],
+ [['日記をつける','日記をつけた。三日目から天気だけになった。',-1,-1],['今日を記録しない','今日のことは、どこにも書かなかった。',1,0]],
+ [['宇宙の本を読む','宇宙の本を読んだ。自分が小さくなった。',1,-1],['近所の猫に名前をつける','近所の猫に名前をつけた。別の名前で呼ばれていた。',0,-1]],
+ [['弟と和解する','弟と和解した。三十年ぶりに笑った。',1,-1],['連絡先を消す','弟の連絡先を消した。',1,1]],
+ [['歯を全部治す','歯を全部治した。何でも噛めるようになった。',0,0],['入れ歯で妥協する','入れ歯で妥協した。せんべいは諦めた。',1,1]],
+ [['オーロラを見に行く','オーロラを見に行った。曇っていた。',-1,0],['近所の花火を見る','近所の花火を見た。十分きれいだった。',1,-1]],
+ [['自分の葬式を計画する','自分の葬式の段取りを決めた。曲も選んだ。',1,-1],['葬式は任せる','葬式のことは任せた。',0,1]],
+ [['マラソンに出る','マラソンに出た。途中でバスに乗った。',0,-1],['毎朝ラジオ体操をする','毎朝ラジオ体操をした。第二は覚えなかった。',0,0]],
+ [['畑を借りる','畑を借りた。トマトがたくさん採れた。',-1,-1],['スーパーで買う','野菜はスーパーで買った。安かった。',1,0]],
+ [['方言で話しはじめる','生まれた土地の言葉で話しはじめた。',1,-1],['標準語のままでいる','最後まで標準語で通した。',0,1]],
+ [['好きな歌手のライブに行く','ライブに行った。歌手も年をとっていた。',0,-1],['レコードを聴き直す','古いレコードを聴き直した。針が飛んだ。',-1,0]],
+ [['秘密を打ち明ける','秘密を打ち明けた。たいした秘密ではなかった。',2,-1],['秘密は秘密のまま','秘密は秘密のままにした。',-1,1]],
+ [['自分を褒める','鏡の前で自分を褒めた。照れた。',1,-1],['反省を続ける','反省を続けた。最後まで。',-1,1]],
+ [['英会話をやる','英会話をやった。Thank you の発音だけ良くなった。',0,-1],['日本語で押し通す','日本語で押し通した。だいたい通じた。',1,0]],
+ [['生成AIを勉強する','生成AIを勉強した。気づけば、AIに人生相談していた。',0,-1],['機械は若い人に任せる','機械のことは、若い人に任せた。',1,1]],
+ [['推し活をはじめる','推し活をはじめた。遠征で日本中を回った。',-1,-1],['推しは心の中だけにする','推しは、心の中だけで応援した。',1,1]],
+ [['サブスクを全部解約する','サブスクを全部解約した。毎月の引き落としが静かになった。',2,0],['動画配信を見続ける','動画配信を見続けた。おすすめが自分より自分を知っていた。',-1,0]],
+ [['ガラケーに戻す','ガラケーに戻した。誰からも連絡が来なくなった。',2,1],['最新のスマホに買い替える','最新のスマホに買い替えた。文字を最大にした。',-1,0]],
+ [['YouTubeで発信する','YouTubeで発信した。登録者は十二人。',0,-1],['コメント欄だけ読む','コメント欄だけ読んで暮らした。',0,1]],
+ [['マッチングアプリをやってみる','マッチングアプリをやってみた。写真は十年前のを使った。',0,-1],['一人の時間を楽しむ','一人の時間を楽しんだ。わりと楽しかった。',1,0]],
+ [['新NISAで投資をはじめる','新NISAで投資をはじめた。毎朝、株価を見て一喜一憂した。',-1,0],['タンス預金を守る','タンス預金を守った。タンスごと。',-1,1]],
+ [['キャッシュレスにする','キャッシュレスにした。ポイントが少し貯まった。',1,0],['現金払いを貫く','現金払いを貫いた。小銭入れが重かった。',-1,0]],
+ [['リモートで地方に住む','リモートで地方に住んだ。会議中に鶏が鳴いた。',1,-1],['定年まで同じ会社にいる','定年まで同じ会社にいた。送別会は十五分だった。',-1,1]],
+ [['サウナにハマる','サウナにハマった。ととのった、と言うようになった。',1,-1],['近所の銭湯で十分','近所の銭湯で十分だった。',1,0]],
+ [['デジタル遺品を整理する','デジタル遺品を整理した。検索履歴を消すのに一番時間がかかった。',2,-1],['パスワードは墓まで持っていく','パスワードは墓まで持っていくことにした。',-1,1]],
+ [['ソロキャンプをはじめる','ソロキャンプをはじめた。火起こしだけはうまくなった。',0,-1],['ベランダで缶ビールを飲む','ベランダで缶ビールを飲んだ。星はあまり見えなかった。',1,0]],
+ [['ジムで筋トレをはじめる','ジムで筋トレをはじめた。腹筋がうっすら割れた。',0,-1],['家でゴロゴロする','家でゴロゴロした。ソファの形が自分になった。',0,0]],
+ [['孫とオンラインゲームをする','孫とオンラインゲームをした。ボイスチャットで怒られた。',0,-1],['孫の動画にいいねだけする','孫の動画に、いいねだけ押した。',1,0]],
+ [['エンディングノートを書く','エンディングノートを書いた。好きな食べ物の欄で手が止まった。',1,-1],['エンディングノートは白紙にする','エンディングノートは白紙のままにした。',0,1]],
+ [['電動自転車を買う','電動自転車を買った。坂道で若者を抜いた。',0,-1],['歩ける範囲で暮らす','歩いて行ける範囲で暮らした。それで足りた。',1,0]],
+ [['ドローンを飛ばす','ドローンを飛ばした。自分の家を上から見た。',-1,-1],['空は見上げるだけにする','空は、見上げるだけにした。',1,0]],
+ [['ライカを買う','ライカを買った。いちばん多く撮ったのは、近所の猫だった。',-2,-1],['スマホのカメラで十分','写真はスマホで十分だった。',1,1]],
+ [['着物を仕立てる','着物を仕立てた。着たのは一度きり。',-1,-1],['タンスの着物を譲る','タンスの着物を姪に譲った。喜んでくれた、と思う。',2,0]],
+ [['ママ友・パパ友との縁を切る','ママ友・パパ友との縁を切った。グループLINEを抜けるのに三日迷った。',2,0],['ママ友・パパ友とランチを続ける','ランチ会を続けた。話題は病院の話になった。',0,-1]],
+ [['子どもと温泉旅行に行く','子どもと温泉旅行に行った。半分くらい喧嘩していた。',0,-1],['子どもの家には泊まらない','子どもの家には泊まらなかった。お互い、そのほうが楽だった。',1,0]],
+ [['フラダンスを習う','フラダンスを習った。腰が痛くなった。',0,-1],['宝塚に通う','宝塚に通った。チケット代で旅行に行けた。',-1,-1]],
+ [['ネイルをしてもらう','はじめてネイルをしてもらった。指先ばかり見ていた。',0,-1],['爪は短く切っておく','爪は、短く切っておいた。',1,0]],
+ [['義理の親の介護を降りる','義理の親の介護を降りた。罪悪感は一年で薄れた。',2,1],['義理の親を最後まで看る','義理の親を最後まで看た。最後にありがとうと言われた。',-1,-1]],
+ [['韓国ドラマのロケ地に行く','韓国ドラマのロケ地に行った。思ったより狭かった。',0,-1],['字幕で観るだけにする','韓国ドラマは、字幕で観るだけにした。',1,0]],
+ [['パートナーの定年後に別居する','パートナーの定年後に別居した。相手は意外と元気だった。',2,0],['パートナーと一日中家にいる','パートナーと一日中家にいた。会話は天気だけだった。',-1,1]],
+ [['編み物で孫にセーターを編む','孫にセーターを編んだ。袖の長さが左右で違った。',-1,-1],['孫には既製品を送る','孫には既製品を送った。サイズは合っていた。',1,0]],
+ [['旧姓に戻る','旧姓に戻した。昔の自分に会った気がした。',1,-1],['今の名字のままでいる','名字は、今のままにした。',0,0]],
+ [['一人でカフェを開く','一人でカフェを開いた。常連が三人できた。',-1,-1],['いつものカフェの常連になる','いつものカフェの常連になった。注文を言わなくてよくなった。',1,0]],
+ [['高いハンドバッグを買う','高いハンドバッグを買った。汚すのが怖くて使わなかった。',-2,0],['エコバッグで十分','エコバッグで十分だった。',1,0]],
+ [['ヨガをはじめる','ヨガをはじめた。最後のシャバーサナで毎回寝た。',0,-1],['整体に通う','整体に通った。先生とだけ本音で話した。',0,0]],
+ [['ネクタイを全部捨てる','ネクタイを全部捨てた。首が軽くなった。',2,0],['一本だけ残しておく','ネクタイを一本だけ残した。葬式用に。',0,0]],
+ [['そば打ちをはじめる','そば打ちをはじめた。家族は三回で飽きた。',-1,-1],['立ち食いそばで十分','そばは立ち食いで十分だった。',1,0]],
+ [['家事を一から習う','家事を一から習った。洗濯物のたたみ方で怒られた。',0,-1],['今さら台所には立たない','今さら台所には立たなかった。',-1,1]],
+ [['最後にサーキットを走る','最後に一度、サーキットを走った。誰にも抜かれなかった。後ろに誰もいなかった。',0,-1],['愛車を手放す','愛車を手放した。駐車場が広く見えた。',2,1]]
+,
+ [['白髪染めをやめてグレイヘアにする','白髪染めをやめた。グレイヘアが意外と似合った。',1,-1],['薄くなった頭を受け入れる','薄くなった頭を受け入れた。風がよく通った。',1,-1]],
+ [['行きつけの美容院を変える','美容院を変えた。前の担当さんに町で会って気まずかった。',0,-1],['同じ床屋に通い続ける','同じ床屋に通い続けた。床屋のほうが先に引退した。',0,0]],
+ [['日傘デビューする','日傘デビューした。夏が少しだけ短くなった。',0,-1],['腹巻きデビューする','腹巻きデビューした。もう戻れない。',0,-1]],
+ [['化粧水をいいものに変える','化粧水をいいものに変えた。値段のぶん、鏡を見る回数が増えた。',-1,-1],['ひげを伸ばしてみる','ひげを伸ばしてみた。半分白かった。',1,-1]],
+ [['スカーフを巻いてみる','スカーフを巻いてみた。結び方を三つ覚えた。',0,-1],['ハンチング帽をかぶってみる','ハンチング帽をかぶってみた。急に画家っぽくなった。',0,-1]],
+ [['シミ取りに行く','シミ取りに行った。三つ取って、二つ増えた。',-1,-1],['鼻毛カッターを買う','鼻毛カッターを買った。人生でいちばん使った家電になった。',0,-1]],
+ [['美顔ローラーを買う','美顔ローラーを買った。三日で引き出しに入った。',-1,0],['育毛剤を買う','育毛剤を買った。効いたかどうかは、誰も教えてくれなかった。',-1,0]],
+ [['口紅の色を変える','口紅の色を変えた。誰にも気づかれなかった。自分は気づいた。',0,-1],['加齢臭対策をする','加齢臭対策をした。家族が少しだけ近くに座った。',0,-1]],
+ [['髪を明るい色に染める','髪を明るい色に染めた。近所の子に二度見された。',1,-1],['髪を短く刈り込む','髪を短く刈り込んだ。朝の支度が十秒になった。',2,0]],
+ [['エプロンを新調する','エプロンを新調した。台所に立つのが少し楽しくなった。',0,-1],['ジャージで外に出る','ジャージで外に出た。もう着替えなかった。',2,0]]
+];
+// 寿命への効き目（年）。載っていないものは 0
+const YRS={'健康診断に行く':3,'好きなものを食べる':-3,'タバコをやめる':4,'最後の一本を吸う':-2,'毎朝ラジオ体操をする':2,'マラソンに出る':-1,'富士山に登る':-1,'近所の坂をゆっくり歩く':2,
+ '犬を飼う':2,'一人で静かに暮らす':-2,'歯を全部治す':2,'入れ歯で妥協する':-1,'運転免許を返納する':1,'もう少し運転する':-1,'老人ホームに入る':2,'自宅で粘る':-1,'畑を借りる':2,
+ '料理を覚える':2,'毎日同じ定食を食べる':-2,'田舎に移住する':1,'都会に残る':-1,'夫婦で旅行する':1,'同窓会に行く':1,'反省を続ける':-2,'自分を褒める':1,'好きだったと伝える':1,'墓まで持っていく':-1,
+ '秘密を打ち明ける':1,'秘密は秘密のまま':-1,'借金を返す':1,'踏み倒す':-1,'貯金を使い切る':-1,'離婚届を出す':1,'添い遂げる':1,'釣りを始める':1,'宝くじを買い続ける':-1,'ありがとうを言って回る':1,
+ '若い人に仕事を教える':1,'自分のやり方を貫く':-1,'最後まで店を開ける':-1,'海を見に行く':1,'孫に会いに行く':1,'昔の自分を許す':1,'あの人に謝る':1,'大学に入り直す':1,'弟と和解する':1,
+ '散らかしたままにする':-1,'部屋を片付ける':1,'英会話をやる':1,'フラダンスを習う':1,'ヨガをはじめる':2,'整体に通う':1,'義理の親の介護を降りる':2,'義理の親を最後まで看る':-2,'パートナーの定年後に別居する':2,'パートナーと一日中家にいる':-1,'子どもと温泉旅行に行く':1,'家事を一から習う':2,'今さら台所には立たない':-2,'そば打ちをはじめる':1,'最後にサーキットを走る':-1,'ライカを買う':1,'生成AIを勉強する':1,'推し活をはじめる':1,'動画配信を見続ける':-1,'マッチングアプリをやってみる':1,'リモートで地方に住む':1,'定年まで同じ会社にいる':-1,'サウナにハマる':2,'近所の銭湯で十分':1,'ソロキャンプをはじめる':1,'ジムで筋トレをはじめる':3,'家でゴロゴロする':-2,'電動自転車を買う':1,'歩ける範囲で暮らす':2,'新NISAで投資をはじめる':-1,'豪遊する':-2,'こっそり全部寄付する':1};
+const ILLS=[
+ {k:'koshi',t:'腰が痛い',d:'連打が効きにくくなった',s:'腰'},
+ {k:'eye',t:'視力が落ちた',d:'景色がぼやけて見える',s:'目'},
+ {k:'hiza',t:'膝が痛い',d:'滑りが遅くなった',s:'膝'},
+ {k:'mimi',t:'耳が遠くなった',d:'音がこもって聞こえる',s:'耳'},
+ {k:'wasure',t:'物忘れが増えた',d:'迷っていられる時間が短くなった',s:'物忘れ'},
+ {k:'iki',t:'息切れがする',d:'空中でふんばりが続かない',s:'息切れ'}];
+const ILLX=[1700,3000,4300,5600];
+const LOTTO={a:'豪遊する',ad:'宝くじが当たった。豪遊した。三日で飽きた。',al:-2,ar:-1,b:'こっそり全部寄付する',bd:'宝くじが当たった。こっそり全部寄付した。',bl:2,br:-2,win:true,x:6850};
+// 空中で 13m 飛ぶごとに 1 年生きる
+const AIR=13;
+const ageParts=a=>{const y=Math.floor(a);let r=(a-y)*365.25*86400;const d=Math.floor(r/86400);r-=d*86400;const h=Math.floor(r/3600);r-=h*3600;const m=Math.floor(r/60);return{y,d,h,m,s:Math.floor(r-m*60)}};
+const NF=6,FX=i=>900+i*1100;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const toFork=(f,i)=>{if(Math.random()<.5)f=[f[1],f[0]];return{a:f[0][0],ad:f[0][1],al:f[0][2],ar:f[0][3],b:f[1][0],bd:f[1][1],bl:f[1][2],br:f[1][3],x:FX(i)}};
+function deal(){
+  const out=shuffle(POOL).slice(0,NF);
+  // 宝くじの分かれ道は少し出やすく
+  const lt=POOL.find(f=>f[0][0]==='宝くじを買い続ける'||f[1][0]==='宝くじを買い続ける');
+  if(!out.includes(lt)&&Math.random()<0.35)out[Math.random()*NF|0]=lt;
+  return out.map(toFork);
+}
+
+
+// ---- 音（すべて WebAudio で合成）
+const AU=(()=>{
+  let C=null,M,mus,fx,lp,windG,wf,rumG,md='off',next=0,step=0,pad=[],muted=false;
+  try{muted=localStorage.getItem('kudari-mute')==='1'}catch(e){}
+  const N=m=>440*2**((m-69)/12);
+  let NB;
+  function start(){
+    if(C){C.resume();return}
+    try{C=new (window.AudioContext||window.webkitAudioContext)()}catch(e){C=null;return}
+    NB=C.createBuffer(1,C.sampleRate*2,C.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    M=C.createGain();M.gain.value=muted?0:0.8;lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=18000;
+    M.connect(lp);lp.connect(C.destination);
+    mus=C.createGain();mus.gain.value=0.55;mus.connect(M);fx=C.createGain();fx.gain.value=0.9;fx.connect(M);
+    const w=C.createBufferSource();w.buffer=NB;w.loop=true;wf=C.createBiquadFilter();wf.type='bandpass';wf.frequency.value=900;wf.Q.value=0.6;
+    windG=C.createGain();windG.gain.value=0;w.connect(wf);wf.connect(windG);windG.connect(fx);w.start();
+    const r=C.createBufferSource();r.buffer=NB;r.loop=true;r.playbackRate.value=0.5;const rf=C.createBiquadFilter();rf.type='lowpass';rf.frequency.value=120;
+    rumG=C.createGain();rumG.gain.value=0;r.connect(rf);rf.connect(rumG);rumG.connect(fx);r.start();
+    setInterval(sched,90);
+  }
+  function tone(t,f,d,v,type,dest,a){const o=C.createOscillator(),g=C.createGain();o.type=type||'sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(a||0.01));g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.connect(g);g.connect(dest||mus);o.start(t);o.stop(t+d+0.05);return o}
+  function noise(t,d,v,type,f0,f1){const n=C.createBufferSource(),f=C.createBiquadFilter(),g=C.createGain();n.buffer=NB;f.type=type;
+    f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+d);n.connect(f);f.connect(g);g.connect(fx);n.start(t);n.stop(t+d+0.05)}
+  // イ短調のワルツ：Am F C E
+  const PROG=[[57,60,64],[53,57,60],[48,55,64],[52,56,59]],BEAT=60/78;
+  function sched(){
+    if(!C||(md!=='slide'&&md!=='kick'))return;
+    const e=md==='kick'?BEAT/3:BEAT/2;
+    if(next<C.currentTime)next=C.currentTime+0.05;
+    while(next<C.currentTime+0.3){
+      const bar=Math.floor(step/6)%4,pos=step%6,ch=PROG[bar];
+      if(pos===0)tone(next,N(ch[0]-12),BEAT*3,0.14,'triangle');
+      if(pos===2||pos===4)tone(next,N(ch[0]),BEAT*0.9,0.04,'triangle');
+      const n=ch[[0,1,2,1,2,1][pos]]+12+(pos===3?12:0);
+      tone(next,N(n),0.8,pos===0?0.06:0.035);
+      if(pos===0&&Math.floor(step/24)%2===1)tone(next,N(ch[2]+24),2.2,0.025,'triangle',mus,0.3);
+      next+=e;step++;
+    }
+  }
+  function stopPad(){const t=C.currentTime;for(const [o,g] of pad){g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,0.15);o.stop(t+1)}pad=[]}
+  function mode(m){
+    md=m;if(!C)return;stopPad();
+    if(m==='slide'){step=0;next=0}
+    if(m==='fly'){const t=C.currentTime;for(const n of [57,64,71,72,76]){const o=C.createOscillator(),g=C.createGain();o.type='sine';o.frequency.value=N(n);
+      o.detune.value=(Math.random()-.5)*12;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.045,t+1.6);o.connect(g);g.connect(mus);o.start(t);pad.push([o,g])}}
+  }
+  function tick(S){
+    if(!C)return;const t=C.currentTime;
+    const wv=S.phase==='slide'?Math.min(0.2,S.v/2600):S.phase==='kick'?0.05:S.phase==='fly'?0.13:0;
+    windG.gain.setTargetAtTime(wv,t,0.12);wf.frequency.setTargetAtTime(S.phase==='fly'?1600:500+S.v,t,0.2);
+    const p=S.x/XL,rv=S.phase==='fly'?0.5:S.phase==='dead'?Math.max(0,0.5-S.dtimer*0.2):p>0.65?(p-0.65)*1.1:0;
+    rumG.gain.setTargetAtTime(rv,t,0.3);
+  }
+  function sfx(k,v){
+    if(!C)return;const t=C.currentTime;
+    if(k==='pick'){tone(t,N(76),0.5,0.12,'sine',fx);tone(t+0.09,N(81),0.8,0.1,'sine',fx)}
+    if(k==='down'){tone(t,N(72),0.4,0.1,'sine',fx);tone(t+0.1,N(66),0.7,0.1,'sine',fx)}
+    if(k==='miss'){tone(t,N(45),0.6,0.16,'triangle',fx);tone(t+0.15,N(44),0.8,0.12,'triangle',fx)}
+    if(k==='ouch'){const o=C.createOscillator(),g=C.createGain();o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(45,t+0.35);
+      g.gain.setValueAtTime(0.45,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);o.connect(g);g.connect(fx);o.start(t);o.stop(t+0.45);noise(t,0.12,0.25,'lowpass',2000,300)}
+    if(k==='tap')tone(t,260+v*8,0.09,0.09,'triangle',fx);
+    if(k==='whoosh')noise(t,0.9,0.35,'bandpass',300,2600);
+    if(k==='lava'){noise(t,1.8,0.7,'lowpass',1200,120);noise(t+0.1,2.6,0.18,'highpass',3500,6000);
+      const o=C.createOscillator(),g=C.createGain();o.frequency.setValueAtTime(80,t);o.frequency.exponentialRampToValueAtTime(30,t+1.2);
+      g.gain.setValueAtTime(0.6,t);g.gain.exponentialRampToValueAtTime(0.0001,t+1.4);o.connect(g);g.connect(fx);o.start(t);o.stop(t+1.5)}
+    if(k==='fanfare')[72,76,79,84,79,84].forEach((n,i)=>tone(t+i*0.11,N(n),i===5?1.4:0.25,0.09,'square',fx));
+    if(k==='bell'){tone(t,N(45),4.5,0.14,'sine',fx,0.02);tone(t,N(57),3.5,0.05,'sine',fx,0.02);tone(t,N(64.1),3,0.03,'sine',fx,0.02)}
+  }
+  function deaf(on){if(!C)return;const t=C.currentTime;lp.frequency.setTargetAtTime(on?650:18000,t,0.3);mus.gain.setTargetAtTime(on?0.25:0.55,t,0.3)}
+  function toggle(){muted=!muted;try{localStorage.setItem('kudari-mute',muted?'1':'0')}catch(e){}if(C)M.gain.setTargetAtTime(muted?0:0.8,C.currentTime,0.05);return muted}
+  return {start,mode,tick,sfx,deaf,toggle,get muted(){return muted}};
+})();
+{const b=$('snd'),set=m=>{b.textContent=m?'音：オフ':'音：オン';b.setAttribute('aria-pressed',String(!m))};set(AU.muted);b.onclick=()=>set(AU.toggle())}
+
+let W=0,H=0,dpr=1,sc=1;
+const S={};
+
+let R3=null;
+function resize(){
+  W=stage.clientWidth;H=stage.clientHeight;dpr=Math.min(2,window.devicePixelRatio||1);
+  sc=Math.min(W/1000,H/580);if(R3)R3.resize(W,H,dpr);
+}
+const ro=new ResizeObserver(resize);ro.observe(stage);resize();
+
+let lives=[];
+try{lives=JSON.parse(localStorage.getItem('kudari-lives')||'[]')}catch(e){lives=[]}
+
+try{
+// ---- 3D 表示（1人称）。座標は 1m = 1 単位。2D の x(px) は奥行き -z、y(px, 下向き) は高さ -y
+R3=(()=>{
+  const M=0.1;
+  const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  const scene=new THREE.Scene();
+  const fogA=new THREE.Color(0x161b30),fogB=new THREE.Color(0x3a1a16);
+  scene.fog=new THREE.Fog(fogA.clone(),40,560);
+  const cam=new THREE.PerspectiveCamera(72,1,0.1,4000);scene.add(cam);
+  const tex=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t};
+  const surf=x=>-ground(Math.max(-400,Math.min(XL,x)))*M;
+  const bank=w=>{const a=Math.abs(w);return a<=16?0:(a-16)*0.55+Math.sin(w*0.21)*1.5};
+
+  // 空
+  const skyU={top:{value:new THREE.Color(0x060914)},bot:{value:new THREE.Color(0x2b2440)},glow:{value:0}};
+  const sky=new THREE.Mesh(new THREE.SphereGeometry(2000,32,16),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,fog:false,
+    vertexShader:'varying vec3 vp;void main(){vp=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform vec3 top,bot;uniform float glow;varying vec3 vp;void main(){float h=clamp(vp.y*1.8+0.18,0.,1.);vec3 c=mix(bot,top,h);c+=vec3(1.,.3,.08)*glow*pow(1.-h,3.);gl_FragColor=vec4(c,1.);}'}));
+  sky.renderOrder=-2;scene.add(sky);
+  {const n=700,p=new Float32Array(n*3);for(let i=0;i<n;i++){const th=Math.random()*6.283,ph=Math.acos(Math.random()*0.85+0.15),r=1900;
+    p[i*3]=r*Math.sin(ph)*Math.cos(th);p[i*3+1]=r*Math.cos(ph);p[i*3+2]=r*Math.sin(ph)*Math.sin(th)}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
+   sky.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,fog:false,transparent:true,opacity:.75})))}
+  const moon=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(128,128,(c)=>{const g=c.createRadialGradient(64,64,20,64,64,64);g.addColorStop(0,'#fbf6ea');g.addColorStop(.45,'#f4efe2');g.addColorStop(.5,'rgba(244,239,226,.25)');g.addColorStop(1,'rgba(244,239,226,0)');c.fillStyle=g;c.fillRect(0,0,128,128)}),fog:false,depthWrite:false}));
+  moon.position.set(-600,520,-1500);moon.scale.set(170,170,1);sky.add(moon);
+
+  // 光
+  const hemi=new THREE.HemisphereLight(0xa9b8e6,0x2a1c22,1.1);scene.add(hemi);
+  const dl=new THREE.DirectionalLight(0xd6deff,1.0);dl.position.set(-1,2,1);scene.add(dl);
+  const lavaLight=new THREE.PointLight(0xff5a1f,0,900,0);scene.add(lavaLight);
+
+  // 斜面（両脇は土手のように盛り上がる）
+  {const cols=[-180,-110,-70,-44,-28,-18,-10,-4,0,4,10,18,28,44,70,110,180],step=20,x0=-400,rows=Math.ceil((XL-x0)/step)+1;
+   const pos=new Float32Array(rows*cols.length*3),col=new Float32Array(rows*cols.length*3),idx=[];
+   for(let r=0;r<rows;r++){const x=Math.min(XL,x0+r*step),y=surf(x),pr=Math.max(0,Math.min(1,(x-L1+2400)/2400));
+     cols.forEach((w,c)=>{const i=(r*cols.length+c)*3,b=bank(w)*(x>L1?Math.max(0.15,1-(x-L1)/KL):1);
+       pos[i]=w;pos[i+1]=y+b+(Math.abs(w)>4?Math.sin(x*0.07+w)*0.15:0);pos[i+2]=-x*M;
+       const k=Math.min(1,b/40);col[i]=0.93-k*0.25+pr*0.05;col[i+1]=0.95-k*0.2-pr*0.08;col[i+2]=1-k*0.12-pr*0.12});
+     if(r)for(let c=0;c<cols.length-1;c++){const a=(r-1)*cols.length+c,b=a+1,d=r*cols.length+c,e=d+1;idx.push(a,d,b,b,d,e)}}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
+   scene.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.92,side:THREE.DoubleSide})));
+   // シュプールの筋
+   const lines=new THREE.Group();for(const w of [-1.2,1.2]){const pts=[];for(let x=0;x<=L1;x+=40)pts.push(new THREE.Vector3(w+Math.sin(x/180)*0.5,surf(x)+0.03,-x*M));
+     lines.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xb9c6d8})))}scene.add(lines)}
+  // 崖
+  {const h=(lavaY-yLip)*M+30,m=new THREE.Mesh(new THREE.BoxGeometry(420,h,4),new THREE.MeshStandardMaterial({color:0x1e1b24,roughness:1}));
+   m.position.set(0,-yLip*M-0.6-h/2,-XL*M+2.2);scene.add(m)}
+
+  // 木（インスタンス）
+  {const n=900,body=new THREE.InstancedMesh(new THREE.ConeGeometry(2.6,9,7),new THREE.MeshStandardMaterial({color:0x14262f,roughness:1}),n),
+    cap=new THREE.InstancedMesh(new THREE.ConeGeometry(1.3,3.2,7),new THREE.MeshStandardMaterial({color:0xdfe7ec,roughness:1}),n),o=new THREE.Object3D();
+   for(let i=0;i<n;i++){const x=hash(i+1)*(L1-300),side=hash(i+7)<.5?-1:1,w=side*(20+hash(i+3)**1.6*150),s=0.7+hash(i+5)*1.1,y=surf(x)+bank(w);
+     o.position.set(w,y+4.5*s,-x*M);o.scale.set(s,s,s);o.rotation.y=hash(i)*6;o.updateMatrix();body.setMatrixAt(i,o.matrix);
+     o.position.y=y+8*s;o.updateMatrix();cap.setMatrixAt(i,o.matrix)}
+   scene.add(body,cap)}
+  // 遠くの山
+  {const g=new THREE.ConeGeometry(1,1,6);for(let i=0;i<70;i++){const z=-hash(i+40)*(XL*M+1400)+300,side=hash(i+41)<.5?-1:1,x=side*(320+hash(i+42)*900),h=120+hash(i+43)*380,hell=z<-XL*M+200;
+    const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:hell?0x22110f:0x262c44,emissive:hell?0x3a0c04:0x000000,roughness:1,flatShading:true}));
+    m.scale.set(h*0.9,h,h*0.9);m.position.set(x,surf(Math.min(XL,-z/M))-60+h/2-(hell?30:0),z);scene.add(m)}}
+
+  // マグマ
+  const lavaU={t:{value:0}};
+  const lava=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000,1,1),new THREE.ShaderMaterial({uniforms:lavaU,fog:false,
+    vertexShader:'varying vec3 wp;void main(){vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader:`uniform float t;varying vec3 wp;
+     void main(){vec2 p=wp.xz*.05;float n=sin(p.x*1.3+t*.5)*sin(p.y*1.1-t*.35)+.6*sin((p.x+p.y)*.7+t*.8)+.35*sin(p.x*3.1-p.y*2.3+t*1.6)+.2*sin(p.x*7.-p.y*5.+t*2.3);
+      n=n*.32+.5;vec3 c=mix(vec3(.28,.02,.01),vec3(1.,.32,.04),smoothstep(.25,.75,n));c=mix(c,vec3(1.,.86,.45),smoothstep(.8,.97,n));
+      float d=distance(wp,cameraPosition);c=mix(c,vec3(.3,.06,.03),smoothstep(250.,1600.,d));gl_FragColor=vec4(c,1.);}`}));
+  lava.rotation.x=-Math.PI/2;lava.position.set(0,-lavaY*M,-XL*M-1700);scene.add(lava);
+  // 火の粉
+  const EN=320,emb=new Float32Array(EN*3);for(let i=0;i<EN;i++){emb[i*3]=(Math.random()-.5)*200;emb[i*3+1]=-lavaY*M+Math.random()*60;emb[i*3+2]=-XL*M-Math.random()*500}
+  const embG=new THREE.BufferGeometry();embG.setAttribute('position',new THREE.BufferAttribute(emb,3));
+  const embP=new THREE.Points(embG,new THREE.PointsMaterial({color:0xffa040,size:0.7,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));scene.add(embP);
+  // 舞う雪
+  const SN=500,sn=new Float32Array(SN*3);for(let i=0;i<SN;i++){sn[i*3]=(Math.random()-.5)*50;sn[i*3+1]=Math.random()*20;sn[i*3+2]=-Math.random()*90}
+  const snG=new THREE.BufferGeometry();snG.setAttribute('position',new THREE.BufferAttribute(sn,3));
+  const snP=new THREE.Points(snG,new THREE.PointsMaterial({color:0xffffff,size:0.09,transparent:true,opacity:.85}));scene.add(snP);
+
+  // 看板
+  const wrap=(c,s,maxW)=>{const out=[];let line='';for(const ch of s){if(c.measureText(line+ch).width>maxW&&line){out.push(line);line=ch}else line+=ch}if(line)out.push(line);return out};
+  function board(text,bg,fg,w,h){
+    const t=tex(512,Math.round(512*h/w),(c,W,H)=>{c.fillStyle=bg;c.beginPath();c.roundRect(6,6,W-12,H-12,22);c.fill();c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=8;c.stroke();
+      let fs=60;c.textAlign='center';c.textBaseline='middle';c.fillStyle=fg;let L;
+      do{c.font=`700 ${fs}px "Zen Kaku Gothic New",sans-serif`;L=wrap(c,text,W-60);fs-=4}while(L.length*fs*1.25>H-30&&fs>24);
+      const lh=(fs+4)*1.22;L.forEach((s,i)=>c.fillText(s,W/2,H/2+(i-(L.length-1)/2)*lh))});
+    return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true}));
+  }
+  const postM=new THREE.MeshStandardMaterial({color:0x4a3326,roughness:1});
+  function sign(text,bg,fg,x,y,z,w,h,poles){const g=new THREE.Group(),b=board(text,bg,fg,w,h);b.position.y=poles;g.add(b);
+    for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,poles+h/2),postM);p.position.set(s*w*0.38,(poles+h/2)/2,-0.05);g.add(p)}
+    g.position.set(x,y,z);return g}
+  let signs=new THREE.Group(),built=null,nb=0;scene.add(signs);
+  function disposeGroup(g){g.traverse(o=>{if(o.material){if(o.material.map)o.material.map.dispose();if(o.material!==postM)o.material.dispose()}if(o.geometry)o.geometry.dispose()})}
+  function syncForks(){
+    if(built!==S.forks){scene.remove(signs);disposeGroup(signs);signs=new THREE.Group();scene.add(signs);built=S.forks;nb=0;
+      const y=surf(L1);signs.add(sign('最後の登り','#ff5a1f','#fff',0,y,-L1*M,9,2,7.5));
+      for(const l of lives.slice(-8)){const z=-(XL*M+l.d),m=new THREE.Mesh(new THREE.BoxGeometry(0.4,6,0.4),postM),a=new THREE.Mesh(new THREE.BoxGeometry(3,0.4,0.4),postM);
+        m.position.set(9,-lavaY*M+2,z);a.position.set(9,-lavaY*M+3.4,z);signs.add(m,a)}}
+    while(nb<S.forks.length){const f=S.forks[nb],z=-f.x*M,y=surf(f.x),gold=!!f.win;
+      signs.add(sign(f.a,gold?'#e9c25a':'#d9c3a0','#2e1d12',-9.5,y,z,8,3.6,2.4));
+      signs.add(sign(f.b,gold?'#e9c25a':'#d9c3a0','#2e1d12',9.5,y,z,8,3.6,2.4));
+      signs.add(sign(gold?'当選':`分かれ道 ${nb+1}`,gold?'#b8860b':'#3a2418','#f6ead8',0,y,z-0.5,5,1.3,7.6));nb++}
+  }
+  // 距離の看板（マグマの上）
+  for(let m=50;m<=600;m+=50){const K=m===250,g=sign(K?'K点':m+'m',K?'#ff5a1f':'#f0e6da',K?'#fff':'#2a1412',-12,-lavaY*M,-(XL*M+m),6,2.4,7);scene.add(g)}
+
+  // 自分のスキー板・ストック・マフラー
+  const me=new THREE.Group();cam.add(me);
+  const skiM=new THREE.MeshStandardMaterial({color:0x9b3a22,roughness:.6}),poleM=new THREE.MeshStandardMaterial({color:0x8d97a6,metalness:.4,roughness:.4});
+  const skis=[];for(const s of [-1,1]){const k=new THREE.Group(),b=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.035,2.6),skiM),tip=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.035,0.35),skiM);
+    b.position.z=-1.3;tip.position.set(0,0.07,-2.7);tip.rotation.x=0.45;k.add(b,tip);k.position.set(s*0.2,-1.45,-0.3);me.add(k);skis.push(k)}
+  const poles=[];for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.CylinderGeometry(0.015,0.015,1.6),poleM),gl=new THREE.Mesh(new THREE.SphereGeometry(0.045,10,8),new THREE.MeshStandardMaterial({color:0x262a36}));
+    p.position.set(s*0.66,-1.0,-1.05);p.rotation.x=-0.55;p.rotation.z=s*0.12;gl.position.set(s*0.6,-0.42,-0.9);me.add(p,gl);poles.push(p)}
+  const scarfG=new THREE.PlaneGeometry(0.09,0.5,1,8),scarf=new THREE.Mesh(scarfG,new THREE.MeshStandardMaterial({color:0xff5a1f,side:THREE.DoubleSide,roughness:.8}));
+  scarf.position.set(0.62,-0.5,-0.95);me.add(scarf);const scarf0=scarfG.attributes.position.array.slice();
+
+  const eye=new THREE.Vector3(),look=new THREE.Vector3(),lookS=new THREE.Vector3(),v3=new THREE.Vector3();let laneX=0,init=false;
+  function resize(W,H,dpr){renderer.setPixelRatio(dpr);renderer.setSize(W,H,false);cam.aspect=W/Math.max(1,H);cam.updateProjectionMatrix()}
+  function render(dt){
+    syncForks();
+    const t=S.t,p=Math.min(1,Math.max(0,S.x/XL)),fly=S.phase==='fly',dead=S.phase==='dead';
+    const lt=(S.laneUntil&&S.x<S.laneUntil)?S.laneT*6.5:0;laneX+=(lt-laneX)*Math.min(1,dt*2.2);
+    if(fly||dead){
+      eye.set(laneX,dead?-lavaY*M+0.6:-S.y*M+1.65,-S.x*M);
+      v3.set(0,-S.vy,-S.vx).normalize();look.copy(eye).addScaledVector(v3,30);look.y-=dead?0:5;
+    }else{
+      const bob=S.phase==='title'?0:Math.sin(t*9)*0.04*S.v/400;
+      eye.set(laneX+Math.sin(t*0.7)*0.25,surf(S.x)+1.7-S.crouch*0.35+bob,-S.x*M);
+      look.set(laneX*0.5,surf(S.x+260)+0.8,-(S.x+260)*M);
+    }
+    if(!init){lookS.copy(look);init=true}
+    lookS.lerp(look,Math.min(1,dt*(fly?3:7)));
+    const sh=S.shake?(Math.random()-.5)*S.shake*0.03:0;
+    cam.position.set(eye.x+sh,eye.y+sh,eye.z);cam.lookAt(lookS);
+    const fov=fly?86:dead?90:72+Math.min(10,S.v/90);cam.fov+=(fov-cam.fov)*Math.min(1,dt*2);cam.updateProjectionMatrix();
+    sky.position.copy(cam.position);
+    // 終盤ほど赤く
+    const heat=fly||dead?1:Math.max(0,(p-0.6)/0.4);
+    skyU.glow.value=heat*0.9;scene.fog.color.copy(fogA).lerp(fogB,heat);scene.fog.far=fly||dead?2000:560;
+    hemi.groundColor.setRGB(0.16+heat*0.5,0.11+heat*0.1,0.13);
+    lavaLight.position.set(0,-lavaY*M+40,cam.position.z-120);lavaLight.intensity=heat*2.2;
+    lavaU.t.value=t;
+    // 火の粉
+    const ea=embG.attributes.position.array;for(let i=0;i<EN;i++){ea[i*3+1]+=dt*(3+(i%7));ea[i*3]+=Math.sin(t+i)*dt*0.5;
+      if(ea[i*3+1]>-lavaY*M+70||ea[i*3+2]>cam.position.z+20){ea[i*3]=cam.position.x+(Math.random()-.5)*220;ea[i*3+1]=-lavaY*M;ea[i*3+2]=Math.min(-XL*M,cam.position.z)-Math.random()*400}}
+    embG.attributes.position.needsUpdate=true;
+    // 雪
+    const sa=snG.attributes.position.array,spd=(fly?S.vx:S.v)*M*(S.phase==='title'?0:1);snP.visible=!dead;
+    for(let i=0;i<SN;i++){sa[i*3+1]-=dt*(1.2+(i%5)*0.3);sa[i*3]+=Math.sin(t*0.8+i)*dt*0.6;
+      if(sa[i*3+2]>cam.position.z+2||sa[i*3+1]<cam.position.y-12||Math.abs(sa[i*3]-cam.position.x)>30){sa[i*3]=cam.position.x+(Math.random()-.5)*50;sa[i*3+1]=cam.position.y+Math.random()*16-4;sa[i*3+2]=cam.position.z-10-Math.random()*90}}
+    snG.attributes.position.needsUpdate=true;
+    // 体
+    me.visible=!dead;
+    const crouch=S.crouch||0;skis.forEach((k,i)=>{k.position.y=-1.45+crouch*0.25;k.rotation.x=fly?-0.25:0.02;k.position.x=(i?1:-1)*(fly?0.32:0.2)});
+    poles.forEach((q,i)=>{q.rotation.x=fly?-1.2:-0.55+Math.sin(t*4+i)*0.05});
+    const sp=scarfG.attributes.position.array,amp=fly?0.18:0.06+S.v/6000;
+    for(let i=0;i<sp.length;i+=3){const yy=scarf0[i+1];sp[i+2]=scarf0[i+2]+Math.sin(t*14-yy*12)*amp*(0.25-yy)*1.6}scarfG.attributes.position.needsUpdate=true;
+    $('flash').style.opacity=dead?Math.max(0,0.85-S.dtimer*0.35):0;
+    renderer.render(scene,cam);
+  }
+  return {render,resize};
+})();
+
+}catch(e){R3=null;console.error(e);$('nogl').hidden=false}
+resize();
+
+function reset(){
+  Object.assign(S,{phase:'slide',x:40,y:ground(40),v:170,vx:0,vy:0,ang:0,age:49,picks:[],pflag:[],fork:0,forks:deal(),yrs:0,ill:{},illQ:shuffle(ILLS).slice(0,2).map((o,i,arr)=>({...o,x:0})),lotto:false,shown:false,light:0,regret:0,decided:0,capHint:false,choosing:false,ctime:0,
+    effort:0,crouch:0,stamina:1,hold:false,t:0,ft:0,memoT:0,memoI:0,dtimer:0,parts:[],shake:0,zoom:1,camX:0,camY:0,camInit:false,dist:0});
+  {const xs=shuffle(ILLX).slice(0,2).sort((a,b)=>a-b);S.illQ.forEach((o,i)=>o.x=xs[i])}
+  stage.classList.remove('blur');AU.deaf(false);
+  $('memo').innerHTML='';hint('');$('gauge').style.display='none';$('choice').style.display='none';
+}
+function hint(s,ms){const h=$('hint');h.textContent=s;h.classList.toggle('on',!!s);clearTimeout(hint.t);if(ms)hint.t=setTimeout(()=>h.classList.remove('on'),ms)}
+
+function openChoice(){
+  const f=S.forks[S.fork];S.choosing=true;S.ctime=S.CT=S.ill.wasure?2.6:4.2;
+  $('q').textContent=f.win?'宝くじが当たった! 3億円。どうする？':`分かれ道 ${S.fork+1}/${NF}　残りの人生で、どちらをやる？`;
+  if(f.win){AU.sfx('fanfare');hint('宝くじが当たった!',1600)}
+  $('ca').innerHTML=`${f.a}<kbd>←</kbd>`;$('cb').innerHTML=`${f.b}<kbd>→</kbd>`;
+  $('choice').style.display='block';
+}
+function pick(k){
+  if(!S.choosing)return;
+  const f=S.forks[S.fork];
+  S.laneT=k===0?-1:k===1?1:0;S.laneUntil=f.x+260;
+  S.picks.push(k===0?f.ad:k===1?f.bd:`${f.a}か、${f.b}か。決めないまま通り過ぎた。`);
+  const dl=k===0?f.al:k===1?f.bl:-1,dr=k===0?f.ar:k===1?f.br:2;
+  if(k!=null)S.decided++;S.pflag.push(k!=null);
+  const lab=k===0?f.a:k===1?f.b:'',dy=k==null?-1:(YRS[lab]||0);
+  S.light+=dl;S.regret+=dr;S.yrs+=dy;
+  if(lab==='宝くじを買い続ける'&&Math.random()<0.4)S.forks.push({...LOTTO});
+  const fx=[dl>0?'身軽になった':dl<0?'荷物が増えた':'',dr>0?'未練が残った':dr<0?'心残りがひとつ減った':'',dy>0?`寿命が${dy}年のびた`:dy<0?`寿命が${-dy}年縮んだ`:''].filter(Boolean);
+  hint(k==null?'決められなかった。未練が残った。寿命が1年縮んだ':fx.join('\n')||'特に何も変わらなかった',1500);
+  AU.sfx(k==null?'miss':dy<0?'down':'pick');
+  S.choosing=false;S.fork++;$('choice').style.display='none';
+}
+$('ca').onclick=()=>pick(0);$('cb').onclick=()=>pick(1);
+
+function press(){
+  if(S.phase==='kick'){const cap=S.ill.koshi?78:89;S.effort+=(cap-S.effort)*(S.ill.koshi?0.08:0.11);S.crouch=1;AU.sfx('tap',S.effort);if(S.effort>cap-5&&!S.capHint){S.capHint=true;hint('どれだけ頑張っても、満タンにはならない',1600)}}
+  else if(S.phase==='fly'){S.hold=true}
+}
+function release(){S.hold=false}
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;press()});
+addEventListener('pointerup',release);addEventListener('pointercancel',release);
+addEventListener('keydown',e=>{
+  if(e.code==='Space'){e.preventDefault();if(!e.repeat)press();else if(S.phase==='fly')S.hold=true}
+  if(S.choosing&&(e.key==='ArrowLeft'||e.key==='1'))pick(0);
+  if(S.choosing&&(e.key==='ArrowRight'||e.key==='2'))pick(1);
+});
+addEventListener('keyup',e=>{if(e.code==='Space')release()});
+
+function spawn(x,y,vx,vy,life,c,r){S.parts.push({x,y,vx,vy,life,max:life,c,r})}
+
+function update(dt){
+  S.t+=dt;let ts=1;
+  if(S.phase==='slide'){
+    if(S.choosing){ts=0.18;S.ctime-=dt;$('tfill').style.width=Math.max(0,S.ctime/S.CT*100)+'%';if(S.ctime<=0)pick(null)}
+    for(const o of S.illQ)if(!S.ill[o.k]&&S.x>o.x&&!S.choosing){S.ill[o.k]=1;S.yrs-=1;hint(`${o.t}\n${o.d}`,1800);AU.sfx('ouch');if(o.k==='eye')stage.classList.add('blur');if(o.k==='mimi')AU.deaf(true)}
+    const a=Math.atan(slope(S.x));
+    S.v+=(250*(1+0.06*S.light)*(S.ill.hiza?0.82:1)*Math.sin(a)-0.2*S.v)*dt*ts;
+    S.x+=S.v*Math.cos(a)*dt*ts;S.y=ground(S.x);S.ang=a;
+    S.age=49+S.x/XL*27+S.yrs;
+    if(!S.choosing&&S.fork<S.forks.length&&S.x>S.forks[S.fork].x-300)openChoice();
+    if(Math.random()<0.8)spawn(S.x-22,S.y-2,-S.v*0.25+Math.random()*40,-Math.random()*70,0.5,'#eef3f6',1.5+Math.random()*2);
+    if(S.x>=L1){S.phase='kick';if(S.choosing)pick(null);hint('最後の登り。連打で、努力を仕込め',1800);AU.mode('kick');$('gauge').style.display='block';$('glabel').textContent='努力'}
+  }else if(S.phase==='kick'){
+    ts=0.32;const a=Math.atan(slope(S.x));
+    S.v=Math.max(260,S.v+(250*Math.sin(a)-0.2*S.v)*dt*ts);
+    S.x+=S.v*Math.cos(a)*dt*ts;S.y=ground(S.x);S.ang=a;S.crouch=Math.max(0,S.crouch-dt*4);
+    S.age=49+S.x/XL*27+S.yrs;
+    $('gfill').style.width=S.effort+'%';
+    if(S.x>=XL){
+      S.phase='fly';S.vx=(170+S.v*0.3+S.effort*4.4)*Math.min(1.4,Math.max(0.7,1+0.06*S.light));S.stDur=Math.min(3.4,Math.max(0.5,2.4-0.35*S.regret))*(S.ill.iki?0.6:1);AU.sfx('whoosh');AU.mode('fly');S.lipAge=S.age;S.vy=-(110+S.effort*3.2);S.y=yLip;
+      hint(S.effort>70?'飛んだ':S.effort>30?'飛んだ。そこそこ':'ほとんど努力せずに、飛んだ',1500);
+      $('glabel').textContent='ふんばる（長押し）';S.memoT=0.9;
+    }
+  }else if(S.phase==='fly'){
+    ts=0.6;
+    const g=S.hold&&S.stamina>0?105:235;
+    if(S.hold&&S.stamina>0)S.stamina=Math.max(0,S.stamina-dt/S.stDur);
+    $('gfill').style.width=S.stamina*100+'%';
+    S.vy+=g*dt*ts;S.x+=S.vx*dt*ts;S.y+=S.vy*dt*ts;S.ang=Math.atan2(S.vy,S.vx)*0.55;S.ft+=dt;
+    S.dist=(S.x-XL)/PX;S.age=S.lipAge+Math.max(0,S.dist)/AIR;
+    S.memoT-=dt;
+    if(S.memoT<=0&&S.memoI<S.picks.length){
+      const p=document.createElement('p');p.textContent=S.picks[S.memoI++];$('memo').appendChild(p);
+      const m=$('memo');while(m.children.length>6)m.firstChild.remove();
+      S.memoT=0.75;
+    }
+    if(Math.random()<0.5)spawn(S.x-10,S.y-40,-40,10,0.6,'#ff5a1f',2);
+    if(S.y>=lavaY-4){
+      S.phase='dead';S.dtimer=0;S.y=lavaY;$('gauge').style.display='none';S.shake=RM?0:14;
+      for(let i=0;i<90;i++)spawn(S.x+(Math.random()-.5)*40,lavaY,(Math.random()-.5)*360,-120-Math.random()*380,1+Math.random()*1.2,Math.random()<.5?'#ffb347':'#ff5a1f',2+Math.random()*4);
+      hint('じゅっ',1200);AU.sfx('lava');AU.mode('off');
+    }
+  }else if(S.phase==='dead'){
+    S.dtimer+=dt;if(S.dtimer>2&&!S.shown){S.shown=true;showResult();AU.sfx('bell')}
+  }
+  // particles
+  const pg=S.phase==='dead'?520:200;
+  for(const p of S.parts){p.life-=dt;p.vy+=(p.c==='#eef3f6'?pg:p.max>1.6&&S.phase!=='dead'?-8:pg)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}
+  S.parts=S.parts.filter(p=>p.life>0);
+  if(S.parts.length>600)S.parts.splice(0,S.parts.length-600);
+  // embers rising from lava
+  const vw=W/sc/S.zoom;
+  if(S.camY+H/sc/S.zoom>lavaY-200&&Math.random()<0.6)
+    spawn(Math.max(XL+20,S.camX+Math.random()*vw),lavaY,(Math.random()-.5)*20,-30-Math.random()*60,1.8+Math.random(),'#ffa040',1+Math.random()*1.6);
+  S.shake*=0.9;
+  // camera
+  const fly=S.phase==='fly'||S.phase==='dead';
+  S.zoom+=((fly?0.52:S.phase==='kick'?0.85:1)-S.zoom)*Math.min(1,dt*3);
+  const k=sc*S.zoom;
+  const tx=S.x-W*(fly?0.32:0.36)/k,ty=fly?Math.min(lavaY-H*0.74/k,S.y-H*0.18/k):S.y-H*0.5/k;
+  if(!S.camInit){S.camX=tx;S.camY=ty;S.camInit=true}
+  S.camX+=(tx-S.camX)*Math.min(1,dt*5);S.camY+=(ty-S.camY)*Math.min(1,dt*(fly?2.2:5));
+  AU.tick(S);
+  // hud
+  {const A=ageParts(S.age);$('age').innerHTML=`${A.y}<small>歳</small>${S.phase==='fly'||S.phase==='dead'?` ${A.d}<small>日</small> <small class="sec">${A.h}時間${A.m}分${A.s}秒</small>`:''}<span class="chips">身軽さ ${S.light>0?'+':''}${S.light}　未練 ${S.regret}　寿命 ${S.yrs>0?'+':''}${S.yrs}年</span>${Object.keys(S.ill).length?`<span class="ill">${ILLS.filter(o=>S.ill[o.k]).map(o=>o.s).join('・')}</span>`:''}`;}
+  $('meter').textContent=S.phase==='slide'?`坂の終わりまで ${Math.max(0,Math.round((L1-S.x)/PX))} m`:S.phase==='kick'?'登り':`飛距離 ${Math.max(0,S.dist).toFixed(1)} m`;
+}
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const br=t=>t.replace(/([。、])(?=.)/g,'$1<br>');
+function showResult(){
+  const d=Math.max(0,+S.dist.toFixed(1)),A=ageParts(S.age),age=+S.age.toFixed(6),air=Math.floor(S.age-S.lipAge),dec=S.decided||0,tot=S.forks.length,ef=Math.round(S.effort);
+  lives.push({d,age});try{localStorage.setItem('kudari-lives',JSON.stringify(lives.slice(-30)))}catch(e){}
+  const rank=[...lives].sort((a,b)=>b.age-a.age).findIndex(l=>l===lives[lives.length-1])+1;
+  let line=dec===tot&&ef>=75?'決めたことは全部やった。努力もした。それでも、ちゃんとマグマに落ちた。'
+    :dec<=1?'ほとんど何も決めないまま、ここまで来た。マグマはそれを気にしなかった。'
+    :ef<30?'最後の登りで、力を抜いた。それでも浮いた。少しだけ。'
+    :'できることはやった。行き先は、みんなと同じだった。';
+  $('rescard').innerHTML=`<div class="rtop"><h2>享年 ${A.y}歳</h2><p class="agesub">${A.d}日 ${A.h}時間 ${A.m}分 ${A.s}秒</p><p class="small">${(`寿命 ${S.yrs>0?'+':''}${S.yrs}年　空中で +${air}年`+(Object.keys(S.ill).length?'　'+ILLS.filter(o=>S.ill[o.k]).map(o=>o.t).join('・'):''))}</p>
+    <div class="stats"><div><b>${d.toFixed(1)} m</b>飛距離</div><div><b>${dec} / ${tot}</b>決めたこと</div><div><b>${ef}</b>努力</div><div><b>${S.light>0?'+':''}${S.light}</b>身軽さ</div><div><b>${S.regret}</b>未練</div></div></div><div class="rmid">
+    <ul>${S.picks.filter((t,i)=>S.pflag[i]).map(t=>`<li>${br(esc(t))}</li>`).join('')}${tot-dec>0?`<li>決めないまま通り過ぎた分かれ道が、<br>${tot-dec}つ。</li>`:''}</ul>
+    <p>${br(line)}</p><p class="small">${br((S.regret>=3?'未練が重くて、空中でうまく踏んばれなかった。':S.regret<=-3?'心残りが少なかったぶん、長く浮いていられた。':'')+(S.light>=4?'身軽だったぶん、遠くまで飛んだ。':S.light<=-3?'荷物が多くて、あまり飛べなかった。':''))}</p></div><div class="rbot"><p class="last">ほんの数秒、<br>たしかに浮いていた。</p>
+    <p class="small">${br(lives.length>1?`これまでの ${lives.length} 回の人生のうち、${rank} 番目に長生きした。どれも同じマグマに落ちた。`:'この人生をやり直すことはできない。')}</p>
+    <button class="go" id="again">別の人生を始める</button></div>`;
+  $('memo').innerHTML='';$('res').hidden=false;$('again').onclick=()=>{$('res').hidden=true;reset();AU.mode('slide')};$('rescard').scrollTop=0;$('again').focus({preventScroll:true});
+}
+
+reset();S.phase='title';
+$('start').onclick=()=>{$('intro').hidden=true;AU.start();reset();AU.mode('slide')};
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(S.phase!=='title')update(dt);else{S.t+=dt;S.camX=S.x-W*0.36/sc;S.camY=S.y-H*0.5/sc}
+  if(R3)R3.render(dt);requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

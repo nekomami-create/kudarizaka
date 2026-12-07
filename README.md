@@ -9,7 +9,10 @@
 - 坂の終わりの登りで連打して努力を仕込む（満タンにはならない）
 - 音楽と効果音は WebAudio で合成（外部ファイルなし）
 
-`index.html` 1枚で動きます。ビルド不要。
+- `index.html`：2D版（1枚で動く）
+- `3d/index.html`：1人称視点の3D版。`3d/three.module.min.js`（Three.js r160、MIT）を同梱
+
+ビルド不要。
 
 ## 公開
 

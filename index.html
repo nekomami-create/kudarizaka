@@ -18,7 +18,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Goth
 header{max-width:1140px;margin:0 auto;padding:22px max(4vw,14px) 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
 h1{font:800 34px/1.05 "Shippori Mincho",serif;margin:0;letter-spacing:.04em}
 header p{margin:0;color:var(--dim);font-size:15px}
-h1{order:1}#snd{order:2;margin-left:auto;}header p{order:3;flex-basis:100%}#snd{min-height:40px;padding:6px 14px;font-size:14px;font-weight:400}
+h1{order:1}.alt{color:var(--ember);margin-left:10px;white-space:nowrap}#snd{order:2;margin-left:auto;}header p{order:3;flex-basis:100%}#snd{min-height:40px;padding:6px 14px;font-size:14px;font-weight:400}
 #intro h2{font-size:clamp(32px,6vw,58px)}
 #age .ill{display:block;font:700 12px/1 "Zen Kaku Gothic New",sans-serif;color:#ffb38a;margin-top:6px}
 #stage.blur #cv{filter:blur(1.8px)}
@@ -72,7 +72,7 @@ button kbd{display:block;font:400 12px/1 "Zen Kaku Gothic New";color:var(--dim);
 </style>
 </head>
 <body>
-<header><h1>人生下り坂ゲーム</h1><p>人生の後半を滑りおりて、最後に一回だけ飛ぶ。下はマグマ。</p><button id="snd" type="button" aria-pressed="true">音：オン</button></header>
+<header><h1>人生下り坂ゲーム</h1><p>人生の後半を滑りおりて、最後に一回だけ飛ぶ。下はマグマ。<a class="alt" href="3d/">3D版はこちら</a></p><button id="snd" type="button" aria-pressed="true">音：オン</button></header>
 <div class="wrap">
 <div id="stage">
   <canvas id="cv"></canvas>
