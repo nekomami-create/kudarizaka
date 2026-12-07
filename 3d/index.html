@@ -289,7 +289,7 @@ function deal(){
   const lt=POOL.find(f=>f[0][0]==='宝くじを買い続ける'||f[1][0]==='宝くじを買い続ける');
   if(!out.includes(lt)&&Math.random()<0.35)out[Math.random()*NF|0]=lt;
   const r=out.map(toFork);
-  if(Math.random()<0.3){r[1]={...toFork(BPF,1),bpf:true};const hi=Math.random()<.5?3:4;r[hi]={...toFork(HEADF,hi),head:true}}
+  if(Math.random()<0.15){r[1]={...toFork(BPF,1),bpf:true};const hi=Math.random()<.5?3:4;r[hi]={...toFork(HEADF,hi),head:true}}
   return r;
 }
 
@@ -697,7 +697,7 @@ R3=(()=>{
 resize();
 
 function reset(){
-  Object.assign(S,{phase:'slide',health:0,air:AIR,afterT:0,spent:0,nisaW:false,nisaL:false,tatatta:false,held:false,flyEmpty:false,roads:[],labs:[],cause:'',money:2000,broke:false,hT:0,hosp:false,won:false,st0:false,reborn:0,beiju:false,goalD:0,doom:0,bp:0,gT:0,g0:null,gvy:0,gside:1,x:40,y:ground(40),v:170,vx:0,vy:0,ang:0,age:49,picks:[],pflag:[],sides:[],roadShown:-1,roadMul:1,fork:0,forks:deal(),yrs:0,ill:{},illQ:shuffle(ILLS).slice(0,2).map((o,i,arr)=>({...o,x:0})),lotto:false,shown:false,st:8,light:0,regret:0,decided:0,capHint:false,choosing:false,ctime:0,
+  Object.assign(S,{phase:'slide',health:0,air:AIR,afterT:0,spent:0,nisaW:false,nisaL:false,tatatta:false,held:false,flyEmpty:false,roads:[],labs:[],cause:'',money:2000,broke:false,hT:0,hosp:false,won:false,st0:false,reborn:0,beiju:false,goalD:0,doom:0,headOK:false,bp:0,gT:0,g0:null,gvy:0,gside:1,x:40,y:ground(40),v:170,vx:0,vy:0,ang:0,age:49,picks:[],pflag:[],sides:[],roadShown:-1,roadMul:1,fork:0,forks:deal(),yrs:0,ill:{},illQ:shuffle(ILLS).slice(0,2).map((o,i,arr)=>({...o,x:0})),lotto:false,shown:false,st:8,light:0,regret:0,decided:0,capHint:false,choosing:false,ctime:0,
     effort:0,crouch:0,stamina:1,hold:false,t:0,ft:0,memoT:0,memoI:0,dtimer:0,parts:[],shake:0,zoom:1,camX:0,camY:0,camInit:false,dist:0});
   {const xs=shuffle(ILLX).slice(0,2).sort((a,b)=>a-b);S.illQ.forEach((o,i)=>o.x=xs[i])}
   stage.classList.remove('blur');AU.deaf(false);
@@ -732,7 +732,7 @@ function pick(k){
   AU.sfx(k==null?'miss':dy<0?'down':'pick');
   if(lab)S.labs.push(lab);if(HEALTH.has(lab))S.health++;
   if(lab==='毎朝血圧を測る')S.bp=1;
-  if(f.head&&lab==='頭痛薬で済ませる'){S.doom=S.x+320;hint('薬を飲んだ。少し楽になった',1500)}
+  if(f.head&&lab==='頭痛薬で済ませる'){if(Math.random()<(S.bp?0.2:0.5)){S.doom=S.x+320;hint('薬を飲んだ。少し楽になった',1500)}else{S.headOK=true;hint('薬を飲んで、横になった。\n今回は、なんとかなった',1800)}}
   if(f.head&&lab==='病院に行く')S.hosp=true;if(f.head&&lab==='病院に行く')hint('念のため、病院に行った。\n間に合った。寿命がのびた',1700);
   if(bk){S.phase='gone';S.cause='broke';S.gT=0;S.doom=0;hint('お金が尽きた',2000);AU.sfx('down');AU.mode('off')}
   S.afterT=AFT;
@@ -914,6 +914,7 @@ const TRO=[
  ['quit','禁煙','タバコをやめる',c=>S.labs.includes('タバコをやめる'),'からだ'],
  ['bp','毎朝の習慣','毎朝、血圧を測る',c=>S.labs.includes('毎朝血圧を測る'),'からだ'],
  ['hosp','間に合った','頭痛で病院に行く',c=>S.hosp,'からだ'],
+ ['headok','たまたま助かった','頭痛薬で済ませて、生き延びる',c=>S.headOK&&!c.gone,'からだ'],
  ['bpsave','虫の知らせ','血圧を測っていて、頭痛で病院に行く',c=>S.hosp&&S.labs.includes('毎朝血圧を測る'),'からだ'],
  // 3D版
  ['sakura','桜の道','3D版で、桜の道を通る',c=>S.roads.includes('bloom'),'3D版'],
