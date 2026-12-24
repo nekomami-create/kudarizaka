@@ -25,3 +25,9 @@
 
 `main` に push すると `.github/workflows/pages.yml` が GitHub Pages に公開します。
 初回だけ、リポジトリの Settings → Pages → Source を「GitHub Actions」にしてください。
+
+## ライセンス
+
+MIT License（[LICENSE](LICENSE)）。自由に使ってかまいません。
+
+同梱の `3d/three.module.min.js` は Three.js Authors の著作物です（MIT、著作権表示はファイルの先頭）。
